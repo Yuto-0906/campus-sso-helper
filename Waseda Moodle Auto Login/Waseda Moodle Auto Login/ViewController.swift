@@ -68,8 +68,14 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
 
         #if DEBUG
         // 実機検証で購入セクションを直接開く。App Store向けビルドには含まれない。
+        // WebKitのレイアウト確定後に中央へスクロールさせる。
         if ProcessInfo.processInfo.arguments.contains("--open-purchase") {
-            webView.evaluateJavaScript("document.getElementById('purchase-section')?.scrollIntoView({ block: 'start' });")
+            webView.evaluateJavaScript("""
+            setTimeout(() => {
+                const section = document.getElementById('purchase-section');
+                if (section) section.scrollIntoView({ block: 'center' });
+            }, 600);
+            """)
         }
 
         // CI operates the real offline sample. This hook is absent from App Store builds.
