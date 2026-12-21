@@ -68,12 +68,13 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
 
         #if DEBUG
         // 実機検証で購入セクションを直接開く。App Store向けビルドには含まれない。
-        // WebKitのレイアウト確定後に中央へスクロールさせる。
+        // スクロール位置のリセットを避けるため，ページ先頭へ移動して表示する。
         if ProcessInfo.processInfo.arguments.contains("--open-purchase") {
             webView.evaluateJavaScript("""
             setTimeout(() => {
                 const section = document.getElementById('purchase-section');
-                if (section) section.scrollIntoView({ block: 'center' });
+                const main = section && section.parentElement;
+                if (section && main) main.prepend(section);
             }, 600);
             """)
         }
