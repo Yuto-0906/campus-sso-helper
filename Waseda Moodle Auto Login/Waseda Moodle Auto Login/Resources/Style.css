@@ -2,6 +2,10 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 :root {
     color-scheme: light dark;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
@@ -267,6 +271,52 @@ details p {
     font-size: 14px;
 }
 
+.purchase {
+    margin-top: 16px;
+    padding: 20px;
+}
+
+.purchase p {
+    margin-bottom: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.purchase .purchase-owned {
+    margin-top: 12px;
+    color: var(--success-text);
+    font-weight: 700;
+}
+
+.purchase .primary-action {
+    margin-top: 14px;
+}
+
+.purchase .purchase-price {
+    font-weight: 800;
+    letter-spacing: 0.01em;
+}
+
+.purchase .purchase-price:empty {
+    display: none;
+}
+
+.purchase .secondary-action {
+    margin-top: 10px;
+}
+
+.purchase[data-busy="true"] a {
+    pointer-events: none;
+    opacity: 0.55;
+}
+
+.purchase .purchase-note {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
 .privacy {
     margin-top: 16px;
     border-color: #d2b994;
@@ -295,6 +345,10 @@ details p {
     }
 
     .guide {
+        padding: 26px;
+    }
+
+    .purchase {
         padding: 26px;
     }
 }

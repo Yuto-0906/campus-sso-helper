@@ -96,9 +96,27 @@
             <p>時間割機能は，mkihr-ojisan氏の<a href="https://github.com/mkihr-ojisan/better-waseda-moodle">Better Waseda Moodle</a>の仕様と公開実装（MIT License）を参考に，iOS向けに実装しています。<a href="../legal/licenses.html">作者の表示とライセンス全文</a>をご確認いただけます。</p>
         </section>
 
+        <section class="purchase" id="purchase-section" aria-labelledby="purchase-title">
+            <div class="section-heading">
+                <p class="eyebrow">AD-FREE</p>
+                <h2 id="purchase-title">広告を非表示にする</h2>
+            </div>
+            <p>買い切りのアプリ内課金です。このアプリの設定ガイドに表示される広告が非表示になります。</p>
+            <p id="purchase-owned" class="purchase-owned" hidden>広告を非表示済みです。ご購入ありがとうございます。</p>
+            <a class="primary-action purchase-action" id="purchase-button" href="campus-sso-helper://remove-ads">
+                広告を非表示にする
+                <span class="purchase-price" id="purchase-price"></span>
+            </a>
+            <a class="secondary-action" id="restore-button" href="campus-sso-helper://restore-purchase">購入を復元</a>
+            <a class="secondary-action" id="ad-privacy-button" href="campus-sso-helper://ad-privacy-options" hidden>広告のプライバシー設定</a>
+            <p id="purchase-status" class="action-status" role="status" aria-live="polite"></p>
+            <p class="purchase-note">購入はApp Storeで処理され，この端末のApp Storeアカウントに紐づきます。機種変更などの際は「購入を復元」をタップしてください。</p>
+        </section>
+
         <section class="privacy">
             <h2>資格情報は端末内だけに保存</h2>
             <p>パスワードはiOSのKeychainに保存し，端末のロック解除中にMicrosoftのログイン画面への自動入力だけに使用します。メールアドレスと時間割はSafari機能拡張の端末内領域に保存します。開発者のサーバーへは送信しません。</p>
+            <p>このアプリの設定ガイドにはGoogle AdMobによる広告が表示されます。広告の配信に伴い，Googleが端末情報や広告の表示・操作情報を取得することがあります。</p>
             <p><a href="../legal/privacy.html">プライバシーポリシー</a> · <a href="../legal/licenses.html">オープンソースライセンス</a></p>
         </section>
 
