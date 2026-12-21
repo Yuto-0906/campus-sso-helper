@@ -67,6 +67,11 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
         }
 
         #if DEBUG
+        // 実機検証で購入セクションを直接開く。App Store向けビルドには含まれない。
+        if ProcessInfo.processInfo.arguments.contains("--open-purchase") {
+            webView.evaluateJavaScript("document.getElementById('purchase-section')?.scrollIntoView({ block: 'start' });")
+        }
+
         // CI operates the real offline sample. This hook is absent from App Store builds.
         if let url = webView.url, url.isFileURL,
            url.deletingLastPathComponent().lastPathComponent == "demo",
