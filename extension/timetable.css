@@ -78,6 +78,7 @@
 /* ボタンは文字だけで示し，面を付けるのは「保存」だけにする。 */
 #csh-timetable button, .csh-modal button { appearance: none; min-height: var(--size-tap); margin: 0; padding: 0; border: 0; border-radius: var(--radius-small); background: none; box-shadow: none; color: var(--color-accent); font: inherit; cursor: pointer; }
 #csh-timetable .csh-actions button, #csh-timetable .csh-tabs button { min-width: var(--size-tap); }
+#csh-timetable .csh-actions button:first-child, #csh-timetable .csh-tabs button:first-child { text-align: start; }
 #csh-timetable .csh-actions button { font-size: var(--type-subhead-size); }
 #csh-timetable button:active, .csh-modal button:active { opacity: .6; }
 #csh-timetable button:disabled { color: var(--color-text-muted); cursor: wait; }
