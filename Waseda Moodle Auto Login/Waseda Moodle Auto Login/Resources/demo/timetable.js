@@ -326,7 +326,7 @@
   function courseCard(course, placement) {
     const record = state.records[course.id] ?? {};
     const card = el("article", "csh-card");
-    card.style.borderLeftColor = record.color || "#adb8bf";
+    if (record.color) card.style.setProperty("--csh-color", record.color);
     const title = el("a", "csh-card-title", course.name);
     title.href = course.url;
     title.target = "_blank";
@@ -336,7 +336,7 @@
       title.addEventListener("click", (event) => { event.preventDefault(); editCourse(course); });
     }
     card.appendChild(title);
-    if (placement?.room) card.appendChild(el("div", "csh-card-room", `♟ ${placement.room}`));
+    if (placement?.room) card.appendChild(el("div", "csh-card-room", placement.room));
     if (placement?.to > placement?.from) card.appendChild(el("div", "csh-card-room", `${placement.from}–${placement.to}限`));
     if (record.modality) card.appendChild(el("div", "csh-card-mode", record.modality));
     if (record.note) card.appendChild(el("div", "csh-card-mode", record.note));

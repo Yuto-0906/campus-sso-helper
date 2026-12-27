@@ -4,57 +4,55 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>WasePlus</title>
-    <link rel="stylesheet" href="popup.css?v=2.1.0" />
+    <link rel="stylesheet" href="popup.css?v=2.2.1" />
   </head>
   <body>
     <main>
-      <header class="brand">
-        <img src="../icons/icon.svg?v=2.1.0" alt="" />
-        <div>
-          <h1>WasePlus</h1>
-          <p>Login Helper</p>
-        </div>
-      </header>
+      <h1>WasePlus</h1>
 
       <form id="settings-form">
-        <div class="settings-card">
-          <label class="toggle-row">
-            <span class="toggle-copy">
-              <strong>自動ログイン</strong>
-              <small>対象サイトでログインを補助</small>
-            </span>
+        <div class="list">
+          <label class="row">
+            <span>自動ログイン</span>
             <input id="enabled" type="checkbox" role="switch" />
           </label>
+        </div>
 
-          <label>
-            大学メールアドレス
-            <input id="user-id" type="email" autocomplete="username" placeholder="大学のメールアドレス" required />
-          </label>
-
-          <label>
-            パスワード
-            <input id="password" type="password" autocomplete="current-password" placeholder="変更するときだけ入力" />
-          </label>
+        <div class="group">
+          <div class="list">
+            <label class="row field">
+              <span>メール</span>
+              <input id="user-id" type="email" autocomplete="username" placeholder="大学のメールアドレス" aria-label="大学メールアドレス" required />
+            </label>
+            <label class="row field">
+              <span>パスワード</span>
+              <input id="password" type="password" autocomplete="current-password" placeholder="変更するときだけ入力" />
+            </label>
+          </div>
           <p id="password-note" class="note"></p>
         </div>
 
-        <button class="primary" type="submit">設定を保存</button>
+        <button class="primary" type="submit">保存</button>
       </form>
 
-      <p id="status" role="status" aria-live="polite"></p>
+      <p id="status" class="note" role="status" aria-live="polite"></p>
 
-      <div class="actions">
-        <button id="open-moodle" type="button">対象サイトを開く</button>
-        <button id="clear-settings" class="danger" type="button">資格情報を削除</button>
-        <button id="clear-timetable" class="danger" type="button">時間割データを削除</button>
+      <div class="list">
+        <button id="open-moodle" class="row" type="button">Moodleを開く</button>
       </div>
 
-      <section class="notice" aria-label="セキュリティ情報">
-        <strong>パスワードの保存について</strong>
-        <p>パスワードはiOSのKeychainに保存し，Microsoftのログイン画面への自動入力だけに使用します。端末のロック中は読み出せません。</p>
-      </section>
-      <p class="footer-links"><a href="https://yuto-0906.github.io/campus-sso-helper/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a></p>
-      <p class="disclaimer">本拡張機能は対象教育機関およびMicrosoftの公式アプリではありません。</p>
+      <div class="group">
+        <div class="list">
+          <button id="clear-timetable" class="row danger" type="button">時間割データを削除</button>
+          <button id="clear-settings" class="row danger" type="button">資格情報を削除</button>
+        </div>
+        <p class="note">パスワードはこの端末のKeychainに保存し，Microsoftのログイン画面への入力だけに使います。端末のロック中は読み出せません。</p>
+      </div>
+
+      <div class="note links">
+        <a href="https://yuto-0906.github.io/campus-sso-helper/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>
+        <span>早稲田大学およびMicrosoftの公式の機能拡張ではありません。</span>
+      </div>
     </main>
     <script src="../core.js"></script>
     <script src="popup.js"></script>

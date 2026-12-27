@@ -1,28 +1,19 @@
 /* design-tokens:start 直接編集せず，design/tokens.json を変えて tokens.mjs build を実行する */
 :root {
-  --color-background: #f7f2e8;
-  --color-surface: #fffcf7;
-  --color-surface-muted: #f3eadf;
-  --color-text: #241c17;
-  --color-text-muted: #65594e;
-  --color-border: #d8c7b5;
-  --color-accent: #6f4e37;
-  --color-accent-soft: #eadac7;
-  --color-accent-border: #c8ae90;
-  --color-primary: #6f4e37;
-  --color-primary-strong: #4b3428;
-  --color-on-primary: #fffaf3;
-  --color-danger: #8b3f35;
-  --color-hero-start: #261c17;
-  --color-hero-middle: #5a4032;
-  --color-hero-muted: #e3d6c6;
-  --color-hero-accent: #e0c4a0;
-  --color-glow: rgba(197, 163, 124, 0.24);
-  --color-focus: #6f4e37;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
-  --type-display-size: clamp(1.75rem, 8.5vw, 3.5rem);
-  --type-display-line: 1.2;
-  --type-display-weight: 700;
+  --color-background: #f2f2f7;
+  --color-surface: #ffffff;
+  --color-fill: #e9e9ee;
+  --color-text: #000000;
+  --color-text-muted: #636368;
+  --color-separator: #d1d1d6;
+  --color-accent: #7a4a2b;
+  --color-primary: #6b4226;
+  --color-on-primary: #ffffff;
+  --color-danger: #c4161c;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+  --type-large-title-size: 2.125rem;
+  --type-large-title-line: 1.2;
+  --type-large-title-weight: 700;
   --type-title1-size: 1.75rem;
   --type-title1-line: 1.25;
   --type-title1-weight: 700;
@@ -49,31 +40,44 @@
   --type-footnote-weight: 400;
   --type-caption-size: 0.75rem;
   --type-caption-line: 1.4;
-  --type-caption-weight: 600;
+  --type-caption-weight: 400;
+  --type-micro-size: 0.6875rem;
+  --type-micro-line: 1.3;
+  --type-micro-weight: 400;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
   --space-10: 40px;
   --space-12: 48px;
   --space-16: 64px;
-  --space-20: 80px;
-  --radius-small: 8px;
+  --space-half: 2px;
+  --radius-small: 6px;
   --radius-medium: 12px;
-  --radius-large: 20px;
+  --radius-large: 16px;
   --radius-full: 999px;
-  --shadow-card: 0 1px 2px rgba(76, 52, 39, 0.08), 0 8px 24px rgba(76, 52, 39, 0.08);
-  --shadow-raised: 0 2px 4px rgba(76, 52, 39, 0.12), 0 8px 16px rgba(76, 52, 39, 0.16);
+  --shadow-modal: 0 12px 40px rgba(0, 0, 0, 0.24);
   --size-tap: 44px;
   --size-button: 50px;
-  --size-step: 32px;
-  --size-app-icon: 72px;
   --grid-reading: 680px;
   --grid-form: 420px;
   --grid-content: 1080px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #000000;
+    --color-surface: #1c1c1e;
+    --color-fill: #2c2c2e;
+    --color-text: #ffffff;
+    --color-text-muted: #aeaeb2;
+    --color-separator: #38383a;
+    --color-accent: #dba877;
+    --color-primary: #8a5a38;
+    --color-danger: #ff6961;
+  }
 }
 /* design-tokens:end */
 
@@ -82,334 +86,130 @@
 }
 
 :root {
-  color-scheme: light;
-  --page-margin: var(--space-4);
+  color-scheme: light dark;
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 
+/* 読むためのページなので，面や枠を使わず，文字の大きさと余白だけで区切る。 */
 body {
-  margin: 0;
-  background: var(--color-background);
-  color: var(--color-text);
+  width: min(var(--grid-reading), 100%);
+  margin: 0 auto;
+  padding:
+    max(var(--space-10), env(safe-area-inset-top))
+    max(var(--space-4), env(safe-area-inset-right))
+    max(var(--space-16), env(safe-area-inset-bottom))
+    max(var(--space-4), env(safe-area-inset-left));
   font-family: var(--font-sans);
   font-size: var(--type-body-size);
   line-height: var(--type-body-line);
 }
 
-a {
-  color: inherit;
-  text-underline-offset: 0.2em;
-}
-
-:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.hero :focus-visible,
-.page-header :focus-visible {
-  outline-color: var(--color-hero-accent);
+html,
+body {
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 h1,
 h2,
-h3,
-p {
+p,
+ol,
+ul,
+dl,
+dd,
+pre {
   margin: 0;
 }
 
-h1,
-h2,
-h3 {
-  text-wrap: balance;
-}
-
-/* 見出し帯 */
-.hero,
-.page-header {
-  background:
-    radial-gradient(circle at 74% 18%, var(--color-glow), transparent 30rem),
-    linear-gradient(145deg, var(--color-hero-start), var(--color-hero-middle) 58%, var(--color-hero-start));
-  color: var(--color-on-primary);
-}
-
-.nav,
-.hero-content,
-.page-header > div,
-main > section,
-.policy,
-footer {
-  width: min(var(--grid-content), calc(100% - 2 * var(--page-margin)));
-  margin-inline: auto;
-}
-
-/* 下層ページは，見出し帯・本文・フッターの左端をそろえる。 */
-.page-header .nav,
-.page-header > div,
-.policy + footer {
-  max-width: var(--grid-reading);
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-3) 0;
-}
-
-.nav a,
-footer a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--size-tap);
-}
-
-.nav a {
-  font-size: var(--type-subhead-size);
-  text-decoration: none;
-}
-
-.nav .brand {
-  font-size: var(--type-headline-size);
-  font-weight: 700;
-}
-
-.hero-content,
-.page-header > div {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-12) 0 var(--space-16);
-}
-
-.page-header > div {
-  gap: var(--space-2);
-  padding: var(--space-8) 0 var(--space-12);
-}
-
-.eyebrow,
-.section-label {
-  color: var(--color-hero-accent);
-  font-size: var(--type-caption-size);
-  font-weight: var(--type-caption-weight);
-  line-height: var(--type-caption-line);
-  letter-spacing: 0.12em;
-}
-
-.section-label {
-  color: var(--color-accent);
-}
-
 /* 日本語の見出しは，句読点と<wbr>の位置だけで折り返す。 */
-h1 {
-  font-size: var(--type-display-size);
-  font-weight: var(--type-display-weight);
-  line-height: var(--type-display-line);
-  letter-spacing: -0.02em;
+h1,
+h2 {
   overflow-wrap: anywhere;
   word-break: keep-all;
 }
 
-.page-header h1 {
-  font-size: min(var(--type-display-size), 2.5rem); /* token-exempt: 見出し帯の低い下層ページだけ上限を下げる */
-}
-
-.lead,
-.updated {
-  max-width: var(--grid-reading);
-  color: var(--color-hero-muted);
-}
-
-.updated {
-  font-size: var(--type-subhead-size);
-}
-
-/* 本文 */
-main > section {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-12) 0;
-}
-
-main > section > p {
-  max-width: var(--grid-reading);
-}
-
-h2 {
-  font-size: var(--type-title1-size);
-  font-weight: var(--type-title1-weight);
-  line-height: var(--type-title1-line);
-}
-
-.section-label + h2 {
-  margin-top: calc(-1 * var(--space-2));
-}
-
-h3 {
-  font-size: var(--type-headline-size);
-  font-weight: var(--type-headline-weight);
-  line-height: var(--type-headline-line);
-}
-
-.steps,
-.faq-grid {
-  display: grid;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.steps li,
-.faq-grid article {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-large);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-}
-
-.steps li {
-  display: grid;
-  grid-template-columns: var(--size-step) minmax(0, 1fr);
-  align-content: start;
-  gap: var(--space-3);
-  padding: var(--space-5);
-}
-
-.steps li > span {
-  display: grid;
-  width: var(--size-step);
-  height: var(--size-step);
-  place-items: center;
-  border-radius: var(--radius-full);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: var(--type-subhead-size);
-  font-weight: 700;
-}
-
-.steps li > div,
-.faq-grid article {
-  display: grid;
-  align-content: start;
-  gap: var(--space-1);
-}
-
-.steps li > div {
-  padding-top: var(--space-1);
-}
-
-.faq-grid article {
-  padding: var(--space-5);
-}
-
-.steps p,
-.faq-grid p {
-  max-width: 40em;
-  color: var(--color-text-muted);
-  font-size: var(--type-subhead-size);
-  line-height: var(--type-subhead-line);
-}
-
-.contact p,
-.notice p,
-.policy p,
-.policy li {
-  color: var(--color-text-muted);
-}
-
-.contact .section-label,
-.notice .section-label {
+a {
   color: var(--color-accent);
+  text-underline-offset: 0.2em;
 }
 
-/* 帯は左右余白の内側だけに広げ，画面幅を超えないようにする。 */
-.tinted {
-  position: relative;
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
-.tinted::before {
-  position: absolute;
-  z-index: -1;
-  inset: var(--space-4) calc(-1 * var(--space-2));
-  border-radius: var(--radius-large);
-  background: var(--color-glow);
-  content: "";
+header,
+section {
+  display: grid;
+  gap: var(--space-3);
 }
 
-.contact {
-  justify-items: center;
-  text-align: center;
+header p {
+  color: var(--color-text-muted);
 }
 
-.button {
+nav a,
+footer a,
+p > a.standalone {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: var(--size-button);
-  padding: var(--space-2) var(--space-6);
-  border-radius: var(--radius-medium);
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-strong));
-  box-shadow: var(--shadow-raised);
-  color: var(--color-on-primary);
-  font-weight: var(--type-headline-weight);
+  min-height: var(--size-tap);
+}
+
+nav a {
   text-decoration: none;
 }
 
-.notice h2 {
-  font-size: var(--type-title2-size);
-  line-height: var(--type-title2-line);
+h1 {
+  font-size: var(--type-large-title-size);
+  font-weight: var(--type-large-title-weight);
+  line-height: var(--type-large-title-line);
 }
 
-.notice {
-  padding-top: var(--space-4);
-}
-
-/* 規約 */
-.policy {
-  max-width: var(--grid-reading);
-  padding: var(--space-6) 0 var(--space-12);
-}
-
-.policy > section {
-  width: auto;
-  gap: var(--space-3);
-  padding: var(--space-6) 0;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.policy > section:last-child {
-  border-bottom: 0;
-}
-
-.policy h2 {
-  font-size: var(--type-title2-size);
-  line-height: var(--type-title2-line);
-}
-
-.policy ul {
+main {
   display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding-left: var(--space-5);
+  gap: var(--space-12);
+  margin-top: var(--space-12);
 }
 
-.policy pre {
-  margin: 0;
+h2 {
+  font-size: var(--type-title2-size);
+  font-weight: var(--type-title2-weight);
+  line-height: var(--type-title2-line);
+}
+
+ol,
+ul {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-6);
+}
+
+ol ::marker {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+dt {
+  font-weight: var(--type-headline-weight);
+}
+
+dd {
+  color: var(--color-text-muted);
+}
+
+dd + dt {
+  margin-top: var(--space-6);
+}
+
+pre {
   font-size: var(--type-footnote-size);
   line-height: var(--type-footnote-line);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-}
-
-.policy .standalone-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--size-tap);
 }
 
 code {
@@ -417,71 +217,14 @@ code {
 }
 
 footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  column-gap: var(--space-4);
-  padding: var(--space-4) 0 var(--space-8);
-  border-top: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  font-size: var(--type-footnote-size);
+  margin-top: var(--space-12);
+  border-top: 1px solid var(--color-separator);
+  padding-top: var(--space-2);
 }
 
 @media (min-width: 600px) {
-  :root {
-    --page-margin: var(--space-6);
-  }
-
-  .hero-content {
-    padding: var(--space-16) 0 var(--space-20);
-  }
-
-  main > section {
-    gap: var(--space-6);
-    padding: var(--space-16) 0;
-  }
-
-  .tinted::before {
-    inset: var(--space-6) calc(-1 * var(--space-4));
-  }
-
-  .notice {
-    gap: var(--space-4);
-    padding-top: var(--space-4);
-  }
-
-  .faq-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  /* 奇数個のとき，最後の1件を全幅にして空きを作らない。 */
-  .faq-grid article:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-
-  .steps li,
-  .faq-grid article {
-    padding: var(--space-6);
-  }
-
-  .policy > section {
-    gap: var(--space-3);
-    padding: var(--space-6) 0;
-  }
-}
-
-@media (min-width: 840px) {
-  .steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-6);
-  }
-
-  .steps li {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .faq-grid {
-    gap: var(--space-6);
+  body {
+    padding-right: max(var(--space-6), env(safe-area-inset-right));
+    padding-left: max(var(--space-6), env(safe-area-inset-left));
   }
 }

@@ -18,8 +18,7 @@
       "schemes": [
         "light",
         "dark"
-      ],
-      "action": "document.querySelector('details').open = true"
+      ]
     },
     {
       "name": "popup",
@@ -58,15 +57,27 @@
     },
     {
       "name": "licenses",
-      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/legal/licenses.html"
+      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/legal/licenses.html",
+      "schemes": [
+        "light",
+        "dark"
+      ]
     },
     {
       "name": "support",
-      "path": "docs/index.html"
+      "path": "docs/index.html",
+      "schemes": [
+        "light",
+        "dark"
+      ]
     },
     {
       "name": "privacy",
-      "path": "docs/privacy.html"
+      "path": "docs/privacy.html",
+      "schemes": [
+        "light",
+        "dark"
+      ]
     }
   ]
 }
