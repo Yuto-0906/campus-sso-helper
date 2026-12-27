@@ -26,6 +26,28 @@
 | 4の倍数の間隔，全文字を大文字にしない | Fluent 2 | 全画面 |
 | 表の密度，親が間隔を決める方式 | Carbon | 密度は時間割だけ。1週間分を一度に見比べるため |
 
+## 参照した原文
+
+`scripts/guidelines.mjs`（共有スキル）で取得し，読んだページだけを書く。4サイトすべてを載せる。
+
+| 原文 | 読んだ日 | 採用したこと | 採用しなかったことと理由 |
+|---|---|---|---|
+| [developer.apple.com/design/human-interface-guidelines/layout](https://developer.apple.com/design/human-interface-guidelines/layout) | 2026-12-28 | 重要なものを上に置く。余白とまとまりで関連を示す。幅で構成を決め，機能は変えない。セーフエリアを守る | Liquid Glassの素材。HTMLの画面では標準部品として使えないため |
+| [developer.apple.com/design/human-interface-guidelines/branding](https://developer.apple.com/design/human-interface-guidelines/branding) | 2026-12-28 | 色を主操作に絞る。ロゴを置かない。見慣れた部品を使う | 独自の見出し書体。長い日本語を読ませる画面がないため |
+| [developer.apple.com/design/human-interface-guidelines/lists-and-tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) | 2026-12-28 | 見出し，行，脚注のグループ化したリスト。行の文を短くする | なし |
+| [developer.apple.com/design/human-interface-guidelines/onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding) | 2026-12-28 | 手順を3つに絞る。画面の模型を置かない | 操作しながら学ぶ形。設定がSafari側にあり，アプリ内で再現できないため。代わりに時間割のサンプルを置く |
+| [developer.apple.com/design/human-interface-guidelines/sheets](https://developer.apple.com/design/human-interface-guidelines/sheets) | 2026-12-28 | iPhoneでは下から出る面，iPadでは中央の面。「キャンセル」を上端の左，確定を右に置く | つまみと，下へ払って閉じる操作。HTMLでは標準の動きを再現できず，入力中の誤操作で内容を失うため |
+| [developer.apple.com/design/human-interface-guidelines/modality](https://developer.apple.com/design/human-interface-guidelines/modality) | 2026-12-28 | 作業を1つに絞り，題名で作業名を示す。閉じる操作を常に見せる | 閉じる前の確認。「キャンセル」は破棄の意思が明らかなため。背後を押して閉じる場合は今後の検討とする |
+| [m3.material.io/components/dialogs/guidelines](https://m3.material.io/components/dialogs/guidelines) | 2026-12-28 | 操作は2つまで。長い題名を上端に入れない。確定を端に置く | 操作を下端に置く形。土台のHIGに従うため |
+| [fluent2.microsoft.design/components/web/react/core/dialog/usage](https://fluent2.microsoft.design/components/web/react/core/dialog/usage) | 2026-12-28 | 本文を送っても上端を固定する | 操作を下端に置く形。同上 |
+| [carbondesignsystem.com/building-blocks/core/components/modal/guidelines](https://carbondesignsystem.com/building-blocks/core/components/modal/guidelines) | 2026-12-28 | 入力が正しくなければ閉じず，その場にエラーを示す。ボタンは動作を表す語にする | 開いた直後に最初の入力欄を選ぶこと。iPhoneではキーボードが内容を隠すため |
+| [m3.material.io/foundations/layout/canonical-layouts](https://m3.material.io/foundations/layout/canonical-layouts) | 2026-12-28 | なし（構成の選択肢として確認） | 一覧と詳細を並べる構成。扱う項目が少なく，1列で足りるため |
+| [m3.material.io/foundations/layout/breakpoints/overview](https://m3.material.io/foundations/layout/breakpoints/overview) | 2026-12-28 | 600と840の区切り，左右の余白16・24 | 2ペイン。同上 |
+| [fluent2.microsoft.design/layout](https://fluent2.microsoft.design/layout) | 2026-12-28 | 4の倍数の間隔，タッチ領域44 | 12列のグリッド。1列のリストと時間割しかないため |
+| [fluent2.microsoft.design/typography](https://fluent2.microsoft.design/typography) | 2026-12-28 | 全文字を大文字にしない。左揃え | Webの本文14px。iPhoneで読むためHIGの17を使う |
+| [carbondesignsystem.com/building-blocks/foundations/spacing/overview](https://carbondesignsystem.com/building-blocks/foundations/spacing/overview) | 2026-12-28 | 親が間隔を決める。密な区画と余白のある区画を分ける | 160pxまでの大きな間隔。画面が短いため |
+| [carbondesignsystem.com/building-blocks/foundations/2x-grid/overview](https://carbondesignsystem.com/building-blocks/foundations/2x-grid/overview) | 2026-12-28 | 時間割は列数を固定し，幅だけを伸縮させる | 16列のグリッド。同上 |
+
 ## 使わないもの
 
 次は，内容と無関係に「それらしく」見せる飾りなので使わない。
@@ -63,7 +85,7 @@
 | 入力欄 | リストの行の右側に置き，枠を付けない。文字は17。16未満ではiOSが入力時に画面を拡大する |
 | 学期の切替 | 文字と下線。選択中は`text`の色 |
 | 時間割のコマ | 利用者が選んだ色を28%で敷く。枠，影，色の縦線を付けない |
-| 編集画面 | 600px未満は下から出るシート，それ以上は中央。「保存」は下端に固定する |
+| 編集画面 | 600px未満は下から出るシート，それ以上は中央。上端に，左「キャンセル」，中央に作業名，右「保存」（太字）を固定する。長い科目名は本文の先頭に置く。エラーは上端の直下に出す。削除は本文の行にし，上端に並べない。キーボードが出たら，見えている範囲に収める |
 | フォーカス | 3pxの輪郭線を2px離す |
 
 ダークモードは，設定ガイド，ポップアップ，サポートサイト，規約が対応する。時間割は，差し込み先のMoodleに合わせてライトだけとする。
@@ -78,6 +100,8 @@
 
 ```powershell
 $skill = Join-Path $HOME '.claude/skills/frontend-design-system'
+node "$skill/scripts/guidelines.mjs" dialogs  # 設計の前に，画面に合う話題の原文を取得して読む
+node "$skill/scripts/guidelines.mjs" --check
 node "$skill/scripts/tokens.mjs" build      # design/tokens.jsonを変えたとき
 node "$skill/scripts/tokens.mjs" lint
 node "$skill/scripts/tokens.mjs" check

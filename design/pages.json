@@ -56,6 +56,32 @@
       "action": "await new Promise((r) => setTimeout(r, 500)); document.querySelector('.csh-card-edit').click()"
     },
     {
+      "name": "timetable-editor-error",
+      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "viewports": [
+        "mobile",
+        "tablet"
+      ],
+      "action": "await new Promise((r) => setTimeout(r, 500)); const press = (name) => [...document.querySelectorAll('button')].find((b) => b.textContent === name).click(); press('予定を追加'); press('保存'); await new Promise((r) => setTimeout(r, 100));"
+    },
+    {
+      "name": "timetable-status",
+      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "viewports": [
+        "mobile"
+      ],
+      "action": "await new Promise((r) => setTimeout(r, 500)); [...document.querySelectorAll('button')].find((b) => b.textContent === '取得状況').click();"
+    },
+    {
+      "name": "timetable-editor-scrolled",
+      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "viewports": [
+        "narrow",
+        "mobile"
+      ],
+      "action": "await new Promise((r) => setTimeout(r, 500)); document.querySelector('.csh-card-edit').click(); document.querySelector('.csh-modal').scrollTop = 9999;"
+    },
+    {
       "name": "licenses",
       "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/legal/licenses.html",
       "schemes": [

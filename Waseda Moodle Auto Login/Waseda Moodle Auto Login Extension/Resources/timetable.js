@@ -465,27 +465,58 @@
     return input;
   }
 
-  function modal(title) {
+  // 上端に「閉じる操作・題名・確定の操作」を固定する。題名には作業名を入れ，長い科目名は本文に置く。
+  function modal(title, { dismiss = "キャンセル", confirm } = {}) {
     const overlay = el("div", "csh-overlay");
     const panel = el("div", "csh-modal");
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-modal", "true");
     panel.setAttribute("aria-label", title);
-    panel.appendChild(el("h3", "", title));
+    const error = el("p", "csh-error");
+    error.setAttribute("role", "alert");
+    const bar = el("div", "csh-modal-bar");
+    bar.append(makeButton(dismiss, () => overlay.remove()), el("h3", "", title));
+    if (confirm) {
+      bar.appendChild(makeButton("保存", async () => {
+        try { await confirm(); overlay.remove(); render(); }
+        catch (cause) { error.textContent = cause.message; }
+      }, "csh-primary"));
+    }
+    bar.appendChild(error);
+    panel.appendChild(bar);
     overlay.appendChild(panel);
+    fitToVisibleArea(overlay);
     overlay.addEventListener("click", (event) => { if (event.target === overlay) overlay.remove(); });
     document.body.appendChild(overlay);
     return { overlay, panel };
   }
 
+  // キーボードが出ている間は，見えている範囲に収めて上端の操作を隠さない。
+  function fitToVisibleArea(overlay) {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const fit = () => {
+      if (!overlay.isConnected) {
+        viewport.removeEventListener("resize", fit);
+        viewport.removeEventListener("scroll", fit);
+        return;
+      }
+      const zoomed = viewport.scale > 1.01;
+      overlay.style.top = zoomed ? "" : `${viewport.offsetTop}px`;
+      overlay.style.height = zoomed ? "" : `${viewport.height}px`;
+    };
+    viewport.addEventListener("resize", fit);
+    viewport.addEventListener("scroll", fit);
+  }
+
   function showDiagnostics() {
-    const { overlay, panel } = modal("時間割の取得状況");
+    const { panel } = modal("取得状況", { dismiss: "閉じる" });
     panel.appendChild(el("p", "", summary()));
     panel.appendChild(el("p", "", "パスワードやログイン情報は含みません。内容を選択してコピーできます。"));
     const years = {};
     for (const course of state.courses) years[course.year ?? "不明"] = (years[course.year ?? "不明"] || 0) + 1;
     const report = {
-      version: api.runtime.getManifest?.().version,
+      version: api.runtime?.getManifest?.().version,
       selected: state.selected,
       courses: state.courses.length,
       withSyllabusCode: state.courses.filter((course) => course.code).length,
@@ -502,7 +533,6 @@
     text.rows = 14;
     text.value = JSON.stringify(report, null, 2);
     text.addEventListener("click", () => text.select());
-    panel.appendChild(makeButton("閉じる", () => overlay.remove()));
   }
 
   function placementEditor(parent, value = {}) {
@@ -531,7 +561,13 @@
 
   function editCourse(course) {
     const record = state.records[course.id] ?? {};
-    const { overlay, panel } = modal(course.name);
+    const { panel } = modal("科目を編集", { confirm: async () => {
+      const placements = readers.filter((entry) => entry.node.isConnected).map((entry) => entry.read());
+      state.records[course.id] = { ...record, placements, manual: true, note: note.value.trim(), color: color.value };
+      state.hidden[course.id] = hidden.checked;
+      await saveStorage();
+    } });
+    panel.appendChild(el("p", "csh-modal-subject", course.name));
     const links = el("div", "csh-modal-links");
     const moodle = el("a", "", "Moodleを開く");
     moodle.href = course.url; moodle.target = "_blank"; moodle.rel = "noopener";
@@ -553,44 +589,25 @@
     color.type = "color"; color.value = /^#[0-9a-f]{6}$/i.test(record.color ?? "") ? record.color : "#00ad88";
     const hidden = addField(panel, "この科目を非表示", el("input"));
     hidden.type = "checkbox"; hidden.checked = state.hidden[course.id] === true;
-    const error = el("p", "csh-error"); panel.appendChild(error);
-    const buttons = el("div", "csh-modal-actions");
-    buttons.appendChild(makeButton("キャンセル", () => overlay.remove()));
-    buttons.appendChild(makeButton("保存", async () => {
-      try {
-        const placements = readers.filter((entry) => entry.node.isConnected).map((entry) => entry.read());
-        state.records[course.id] = { ...record, placements, manual: true, note: note.value.trim(), color: color.value };
-        state.hidden[course.id] = hidden.checked;
-        await saveStorage();
-        overlay.remove(); render();
-      } catch (cause) { error.textContent = cause.message; }
-    }, "csh-primary"));
-    panel.appendChild(buttons);
   }
 
   function editNote(existing) {
-    const { overlay, panel } = modal(existing ? "予定を編集" : "予定を追加");
+    const { overlay, panel } = modal(existing ? "予定を編集" : "予定を追加", { confirm: async () => {
+      if (!title.value.trim()) throw new Error("タイトルを入力してください。");
+      const value = { id: existing?.id ?? `note-${Date.now()}-${Math.random()}`, title: title.value.trim(), ...entry.read() };
+      state.notes = existing ? state.notes.map((note) => note.id === existing.id ? value : note) : [...state.notes, value];
+      await saveStorage();
+    } });
     const selected = selectedTerm();
     const title = addField(panel, "タイトル", el("input")); title.value = existing?.title ?? "";
     const editor = el("div");
     const entry = placementEditor(editor, existing ?? { year: selected?.year, term: selected?.term });
     editor.querySelector(".csh-danger")?.remove();
     panel.appendChild(editor);
-    const buttons = el("div", "csh-modal-actions");
-    if (existing) buttons.appendChild(makeButton("削除", async () => {
+    if (existing) panel.appendChild(makeButton("予定を削除", async () => {
       state.notes = state.notes.filter((note) => note.id !== existing.id);
       await saveStorage(); overlay.remove(); render();
     }, "csh-danger"));
-    buttons.appendChild(makeButton("キャンセル", () => overlay.remove()));
-    buttons.appendChild(makeButton("保存", async () => {
-      try {
-        if (!title.value.trim()) throw new Error("タイトルを入力してください。");
-        const value = { id: existing?.id ?? `note-${Date.now()}-${Math.random()}`, title: title.value.trim(), ...entry.read() };
-        state.notes = existing ? state.notes.map((note) => note.id === existing.id ? value : note) : [...state.notes, value];
-        await saveStorage(); overlay.remove(); render();
-      } catch (cause) { panel.querySelector(".csh-error").textContent = cause.message; }
-    }, "csh-primary"));
-    panel.appendChild(el("p", "csh-error")); panel.appendChild(buttons);
   }
 
   function mount() {
