@@ -1,6 +1,7 @@
 import Combine
 import Foundation
 import GoogleMobileAds
+import OSLog
 import UIKit
 import UserMessagingPlatform
 
@@ -12,6 +13,10 @@ import UserMessagingPlatform
 final class AdManager: NSObject {
     /// バナー広告の高さ。320x50の固定サイズを使い，これより大きくしない。
     static let bannerHeight: CGFloat = 50
+    /// バナーの読み込みに失敗したとき，再試行するまでの秒数。使い切ったら次の起動まで再試行しない。
+    private static let bannerRetryDelays: [TimeInterval] = [30, 60, 120, 300]
+
+    private let logger = Logger(subsystem: "jp.yuto.campusssohelper", category: "ads")
 
     /// バナーを表示または非表示に切り替えるときに呼ぶ。
     var onBannerVisibilityChanged: ((Bool) -> Void)?
@@ -26,6 +31,8 @@ final class AdManager: NSObject {
     private weak var bannerContainerView: UIView?
 
     private var bannerView: BannerView?
+    private var bannerRetryTask: Task<Void, Never>?
+    private var bannerRetryCount = 0
     private var interstitialAd: InterstitialAd?
     private var isLoadingInterstitial = false
     private var isPresentingInterstitial = false
@@ -128,13 +135,20 @@ final class AdManager: NSObject {
             try await requestConsentInfoUpdate(parameters: parameters)
         } catch {
             // 更新に失敗しても，前回保存された同意状態を使って続行する。
+            logFailure("consent update", error)
         }
         do {
             try await ConsentForm.loadAndPresentIfRequired(from: viewController)
         } catch {
             // フォームを表示できなくても，広告をリクエストできる場合は続行する。
+            logFailure("consent form", error)
         }
         didGatherConsent = true
+        logger.notice("""
+            consent gathered: canRequestAds=\(ConsentInformation.shared.canRequestAds, privacy: .public) \
+            status=\(ConsentInformation.shared.consentStatus.rawValue, privacy: .public) \
+            testAds=\(AdConfiguration.usesTestAds, privacy: .public)
+            """)
         notifyPrivacyOptionsAvailability()
         startAdsIfNeeded()
     }
@@ -168,6 +182,7 @@ final class AdManager: NSObject {
 
     private func loadBannerIfNeeded() {
         guard bannerView == nil,
+              bannerRetryTask == nil,
               !purchaseManager.isAdFree,
               let viewController = hostViewController,
               let bannerContainer = bannerContainerView else {
@@ -207,13 +222,40 @@ final class AdManager: NSObject {
                 }
                 ad.fullScreenContentDelegate = self
                 self.interstitialAd = ad
+                self.logger.notice("interstitial loaded")
             } catch {
+                self?.logFailure("interstitial load", error)
                 self?.isLoadingInterstitial = false
             }
         }
     }
 
+    /// 失敗したバナーを，間隔を空けて読み込み直す。
+    private func scheduleBannerRetry() {
+        guard bannerRetryTask == nil, bannerRetryCount < Self.bannerRetryDelays.count else { return }
+        let delay = Self.bannerRetryDelays[bannerRetryCount]
+        bannerRetryCount += 1
+        logger.notice("banner retry in \(Int(delay), privacy: .public)s")
+        bannerRetryTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            guard !Task.isCancelled, let self = self else { return }
+            self.bannerRetryTask = nil
+            guard ConsentInformation.shared.canRequestAds else { return }
+            self.loadBannerIfNeeded()
+        }
+    }
+
+    private func logFailure(_ operation: String, _ error: Error) {
+        let error = error as NSError
+        logger.error("""
+            \(operation, privacy: .public) failed: \(error.domain, privacy: .public) \
+            code=\(error.code, privacy: .public) \(error.localizedDescription, privacy: .public)
+            """)
+    }
+
     private func removeBanner() {
+        bannerRetryTask?.cancel()
+        bannerRetryTask = nil
         guard let banner = bannerView else { return }
         banner.delegate = nil
         banner.removeFromSuperview()
@@ -260,13 +302,17 @@ final class AdManager: NSObject {
 extension AdManager: BannerViewDelegate, FullScreenContentDelegate {
     func bannerViewDidReceiveAd(_ bannerView: BannerView) {
         guard !purchaseManager.isAdFree, bannerView === self.bannerView else { return }
+        bannerRetryCount = 0
+        logger.notice("banner loaded")
         onBannerVisibilityChanged?(true)
     }
 
     func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
         guard bannerView === self.bannerView else { return }
+        logFailure("banner load", error)
         removeBanner()
         onBannerVisibilityChanged?(false)
+        scheduleBannerRetry()
     }
 
     func adWillPresentFullScreenContent(_ ad: FullScreenPresentingAd) {
@@ -280,6 +326,7 @@ extension AdManager: BannerViewDelegate, FullScreenContentDelegate {
     }
 
     func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
+        logFailure("interstitial presentation", error)
         isPresentingInterstitial = false
         loadInterstitialIfNeeded()
     }

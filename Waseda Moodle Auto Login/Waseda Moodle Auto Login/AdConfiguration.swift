@@ -22,9 +22,13 @@ enum AdConfiguration {
         return value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
 
-    /// テスト用アプリIDが設定されているか。
+    /// テスト用の広告ユニットを使うか。
+    /// 開発版は既定でテスト広告を使い，`--production-ads` を付けて起動したときだけ本番のIDを使う。
     static var usesTestAds: Bool {
-        appID == testAppID
+        #if DEBUG
+        if !ProcessInfo.processInfo.arguments.contains("--production-ads") { return true }
+        #endif
+        return appID == testAppID
     }
 
     /// AdMobアプリIDと本番広告ユニットIDが有効な形式か。
