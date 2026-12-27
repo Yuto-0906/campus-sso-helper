@@ -41,6 +41,7 @@ Waseda MoodleからMicrosoft SSOへのログインを補助し，Moodleのダッ
 
 - `extension/`：Safari Web Extensionの元ソース。
 - `Waseda Moodle Auto Login/`：iOS・iPadOS用の包含アプリとXcodeプロジェクト。
+- [DESIGN.md](DESIGN.md)：画面のデザイン仕様。値の原本は`design/tokens.json`，描画して確認する画面の一覧は`design/pages.json`に置く。
 - `scripts/`：ビルド，署名，リソース同期，ストア素材の作成・登録に使うスクリプト。
 - `tests/`：JavaScriptとネイティブ側のテスト。
 - `guides/`：開発・導入・リリースの手順書。
