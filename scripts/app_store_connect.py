@@ -39,7 +39,10 @@ class Client:
         message = ".".join(b64url(json.dumps(v, separators=(",", ":")).encode()) for v in (header, claims))
         r, s = utils.decode_dss_signature(self.key.sign(message.encode(), ec.ECDSA(hashes.SHA256())))
         token = message + "." + b64url(r.to_bytes(32, "big") + s.to_bytes(32, "big"))
-        request = urllib.request.Request("https://api.appstoreconnect.apple.com/v1" + path,
+        base = "https://api.appstoreconnect.apple.com"
+        if not (path.startswith("/v1/") or path.startswith("/v2/")):
+            base += "/v1"
+        request = urllib.request.Request(base + path,
             data=json.dumps(data).encode() if data is not None else None, method=method,
             headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
         try:
