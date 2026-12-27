@@ -80,6 +80,8 @@
 #csh-timetable .csh-corner, #csh-timetable .csh-day-heading { min-height: 2rem; display: grid; place-items: center; background: #f7f9fb; font-weight: 700; }
 #csh-timetable .csh-time { min-height: 7rem; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: var(--space-1) 0; box-sizing: border-box; background: #f9fbfc; }
 #csh-timetable .csh-time span { font-size: var(--type-caption-size); color: #597087; }
+/* iOSが時刻を予定とみなして付けるリンクを，通常の文字に戻す。 */
+#csh-timetable a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; pointer-events: none; }
 #csh-timetable .csh-cell { min-height: 7rem; padding: var(--space-1); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-1); }
 #csh-timetable .csh-continuation { background: #f2f8f7; }
 #csh-timetable .csh-card { min-width: 0; min-height: 5.9rem; background: #fff; border: 1px solid #e1e6eb; border-left: 5px solid #adb8bf; border-radius: var(--radius-small); box-shadow: 0 1px 2px #142b3e1c; padding: var(--space-2) var(--space-2) var(--space-1) var(--space-2); position: relative; box-sizing: border-box; }

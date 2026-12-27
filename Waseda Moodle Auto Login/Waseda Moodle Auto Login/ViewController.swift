@@ -118,9 +118,16 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
     private func configureBannerLayout() {
         bannerHostView.translatesAutoresizingMaskIntoConstraints = false
         bannerHostView.clipsToBounds = true
-        bannerHostView.backgroundColor = .systemBackground
         bannerHostView.isHidden = true
         view.addSubview(bannerHostView)
+
+        // ライトだけの画面でも広告枠が黒い帯にならないよう，表示中のページの背景色に合わせる。
+        webView.publisher(for: \.underPageBackgroundColor)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] color in
+                self?.bannerHostView.backgroundColor = color ?? .systemBackground
+            }
+            .store(in: &cancellables)
 
         webView.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
