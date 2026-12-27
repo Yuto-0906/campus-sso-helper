@@ -1,5 +1,7 @@
 # App Store Screenshots v2
 
+過去の掲載素材として保管している。現在の素材は[Storefront-v2.1](../../Storefront-v2.1/README.md)を参照する。
+
 白黒・アイボリー・サンド・ココアを基調に，実際のアプリ画面と生成背景を組み合わせたApp Store用画像である。
 
 ## 提出順
@@ -22,7 +24,7 @@
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 CLANG_MODULE_CACHE_PATH=/private/tmp/CampusSSOScreenshotClangCache \
 SWIFT_MODULECACHE_PATH=/private/tmp/CampusSSOScreenshotSwiftCache \
-xcrun swift AppStoreAssets/Screenshots-v2/ScreenshotComposer.swift
+xcrun swift AppStoreAssets/archive/Screenshots-v2/ScreenshotComposer.swift
 ```
 
 ## 構成

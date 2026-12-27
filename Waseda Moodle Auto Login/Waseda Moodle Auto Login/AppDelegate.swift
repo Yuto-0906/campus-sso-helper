@@ -13,7 +13,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // 全画面広告の表示頻度を判定するため，アプリの起動回数を記録する。
+        InterstitialFrequencyStore().recordLaunch()
         return true
     }
 

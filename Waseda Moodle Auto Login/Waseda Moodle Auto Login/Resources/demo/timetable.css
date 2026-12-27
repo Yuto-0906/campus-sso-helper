@@ -1,59 +1,122 @@
+/* design-tokens:start 直接編集せず，design/tokens.json を変えて tokens.mjs build を実行する */
+#csh-timetable, .csh-overlay {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+  --type-display-size: clamp(1.75rem, 8.5vw, 3.5rem);
+  --type-display-line: 1.2;
+  --type-display-weight: 700;
+  --type-title1-size: 1.75rem;
+  --type-title1-line: 1.25;
+  --type-title1-weight: 700;
+  --type-title2-size: 1.375rem;
+  --type-title2-line: 1.3;
+  --type-title2-weight: 700;
+  --type-title3-size: 1.25rem;
+  --type-title3-line: 1.3;
+  --type-title3-weight: 600;
+  --type-headline-size: 1.0625rem;
+  --type-headline-line: 1.4;
+  --type-headline-weight: 600;
+  --type-body-size: 1.0625rem;
+  --type-body-line: 1.65;
+  --type-body-weight: 400;
+  --type-subhead-size: 0.9375rem;
+  --type-subhead-line: 1.6;
+  --type-subhead-weight: 400;
+  --type-dense-size: 0.875rem;
+  --type-dense-line: 1.45;
+  --type-dense-weight: 400;
+  --type-footnote-size: 0.8125rem;
+  --type-footnote-line: 1.55;
+  --type-footnote-weight: 400;
+  --type-caption-size: 0.75rem;
+  --type-caption-line: 1.4;
+  --type-caption-weight: 600;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --radius-small: 8px;
+  --radius-medium: 12px;
+  --radius-large: 20px;
+  --radius-full: 999px;
+  --size-tap: 44px;
+  --size-button: 50px;
+  --size-step: 32px;
+  --size-app-icon: 72px;
+}
+/* design-tokens:end */
+
 #csh-timetable {
   --csh-line: #d9e1e8;
   --csh-text: #18304a;
   color: var(--csh-text);
-  margin: 0 0 1.5rem;
-  font: 14px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+  margin: 0 0 var(--space-6);
+  font: var(--type-dense-weight) var(--type-dense-size)/var(--type-dense-line) var(--font-sans);
 }
 
 .csh-original-overview { display: none !important; }
 
-#csh-timetable .csh-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
-#csh-timetable h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
-#csh-timetable h3 { font-size: 1rem; margin: 1rem 0 .5rem; }
-#csh-timetable .csh-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
-#csh-timetable button, .csh-modal button { appearance: none; border: 1px solid #a9b7c7; border-radius: 7px; background: #fff; color: #18304a; padding: .44rem .65rem; cursor: pointer; font: inherit; }
+#csh-timetable .csh-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+#csh-timetable h2 { margin: 0; font-size: var(--type-title3-size); font-weight: 700; }
+#csh-timetable h3 { font-size: var(--type-headline-size); margin: var(--space-4) 0 var(--space-2); }
+#csh-timetable .csh-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+#csh-timetable button, .csh-modal button { appearance: none; border: 1px solid #a9b7c7; border-radius: var(--radius-small); background: #fff; color: #18304a; padding: var(--space-2) var(--space-3); cursor: pointer; font: inherit; min-height: var(--size-tap); }
 #csh-timetable button:focus-visible, .csh-modal button:focus-visible, .csh-modal a:focus-visible { outline: 3px solid #f68526; outline-offset: 2px; }
 #csh-timetable button:disabled { opacity: .5; cursor: wait; }
-#csh-timetable .csh-status { min-height: 1.3rem; margin: .5rem 0; color: #526478; font-size: .85rem; }
-#csh-timetable .csh-tabs { display: flex; gap: 0; overflow-x: auto; border: 1px solid var(--csh-line); margin: .6rem 0; scrollbar-width: thin; }
-#csh-timetable .csh-tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; flex: none; white-space: nowrap; padding: .65rem .85rem; color: #526478; }
+#csh-timetable .csh-status { min-height: 1.3rem; margin: var(--space-2) 0; color: #526478; font-size: var(--type-footnote-size); }
+#csh-timetable .csh-tabs { display: flex; gap: 0; overflow-x: auto; border: 1px solid var(--csh-line); margin: var(--space-2) 0; scrollbar-width: thin; }
+#csh-timetable .csh-tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; flex: none; white-space: nowrap; padding: var(--space-3) var(--space-3); color: #526478; }
 #csh-timetable .csh-tabs button.csh-active { color: #db5700; border-bottom-color: #ed6600; font-weight: 700; }
 #csh-timetable .csh-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
 #csh-timetable .csh-grid { display: grid; grid-template-columns: 3.3rem repeat(var(--csh-days), minmax(7.6rem, 1fr)); min-width: calc(3.3rem + var(--csh-days) * 7.6rem); border-top: 1px solid var(--csh-line); border-left: 1px solid var(--csh-line); }
 #csh-timetable .csh-grid > * { border-right: 1px solid var(--csh-line); border-bottom: 1px solid var(--csh-line); }
 #csh-timetable .csh-corner, #csh-timetable .csh-day-heading { min-height: 2rem; display: grid; place-items: center; background: #f7f9fb; font-weight: 700; }
-#csh-timetable .csh-time { min-height: 7rem; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: .3rem 0; box-sizing: border-box; background: #f9fbfc; }
-#csh-timetable .csh-time span { font-size: .72rem; color: #597087; }
-#csh-timetable .csh-cell { min-height: 7rem; padding: .35rem; box-sizing: border-box; display: flex; flex-direction: column; gap: .35rem; }
+#csh-timetable .csh-time { min-height: 7rem; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: var(--space-1) 0; box-sizing: border-box; background: #f9fbfc; }
+#csh-timetable .csh-time span { font-size: var(--type-caption-size); color: #597087; }
+#csh-timetable .csh-cell { min-height: 7rem; padding: var(--space-1); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-1); }
 #csh-timetable .csh-continuation { background: #f2f8f7; }
-#csh-timetable .csh-card { min-width: 0; min-height: 5.9rem; background: #fff; border: 1px solid #e1e6eb; border-left: 5px solid #adb8bf; border-radius: 5px; box-shadow: 0 1px 2px #142b3e1c; padding: .4rem .4rem .3rem .5rem; position: relative; box-sizing: border-box; }
-#csh-timetable .csh-card-title { display: block; color: #18304a; text-decoration: none; font-weight: 600; padding-right: 2.5rem; overflow-wrap: anywhere; }
+#csh-timetable .csh-card { min-width: 0; min-height: 5.9rem; background: #fff; border: 1px solid #e1e6eb; border-left: 5px solid #adb8bf; border-radius: var(--radius-small); box-shadow: 0 1px 2px #142b3e1c; padding: var(--space-2) var(--space-2) var(--space-1) var(--space-2); position: relative; box-sizing: border-box; }
+#csh-timetable .csh-card-title { display: block; min-height: 32px; color: #18304a; text-decoration: none; font-weight: 600; overflow-wrap: anywhere; }
 #csh-timetable .csh-card-title:hover { text-decoration: underline; }
-#csh-timetable .csh-card-room, #csh-timetable .csh-card-mode { color: #697987; font-size: .76rem; margin-top: .25rem; overflow-wrap: anywhere; }
-#csh-timetable .csh-card-edit { position: absolute; right: .3rem; top: .3rem; padding: .2rem .35rem; font-size: .72rem; }
-#csh-timetable .csh-note { border-left-color: #ef8a8a; }
-#csh-timetable .csh-unplaced-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: .5rem; }
+#csh-timetable .csh-card-room, #csh-timetable .csh-card-mode { color: #5a6a78; font-size: var(--type-caption-size); margin-top: var(--space-1); padding-right: var(--space-12); overflow-wrap: anywhere; }
+#csh-timetable .csh-card-edit { position: absolute; right: 4px; bottom: 4px; min-width: var(--size-tap); min-height: 32px; padding: var(--space-1); font-size: var(--type-caption-size); }
+/* 右下の「編集」と重ならないよう，題名の下に36px以上を確保する。 */
+#csh-timetable .csh-card > :first-child:nth-last-child(2) { margin-bottom: var(--space-10); }
+#csh-timetable .csh-card > :nth-child(2):nth-last-child(2) { margin-bottom: var(--space-3); }
+#csh-timetable .csh-note { border-left-color: #ef8a8a; padding-bottom: var(--space-10); }
+#csh-timetable .csh-unplaced-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: var(--space-2); }
 #csh-timetable .csh-unplaced-list .csh-card { min-height: 6.2rem; }
-.csh-overlay { position: fixed; z-index: 2147483640; inset: 0; background: #0c203c8c; display: grid; place-items: center; padding: 1rem; box-sizing: border-box; }
-.csh-modal { width: min(100%, 32rem); max-height: min(90vh, 56rem); overflow-y: auto; background: #fff; color: #18304a; border-radius: 12px; padding: 1rem; box-shadow: 0 1rem 3rem #07172766; font: 14px/1.45 system-ui, -apple-system, sans-serif; }
-.csh-modal h3 { margin: 0 0 .6rem; font-size: 1.1rem; }
-.csh-modal-links { display: flex; gap: 1rem; margin-bottom: .8rem; }
-.csh-modal a { color: #005b9a; text-decoration: underline; }
-.csh-placement-editor { border: 1px solid #dae2ea; border-radius: 8px; margin: .6rem 0; padding: .7rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: .4rem; }
-.csh-field { display: flex; flex-direction: column; gap: .2rem; margin: .45rem 0; font-weight: 600; }
-.csh-field input:not([type="checkbox"]), .csh-field select, .csh-field textarea { min-width: 0; width: 100%; border: 1px solid #9baabb; border-radius: 6px; background: #fff; color: #18304a; padding: .4rem; box-sizing: border-box; font: inherit; }
+.csh-overlay { position: fixed; z-index: 2147483640; inset: 0; background: #0c203c8c; display: grid; place-items: center; padding: var(--space-4); box-sizing: border-box; }
+.csh-modal { width: min(100%, 32rem); max-height: min(90vh, 56rem); overflow-y: auto; background: #fff; color: #18304a; border-radius: var(--radius-medium); padding: var(--space-4) var(--space-4) 0; box-shadow: 0 1rem 3rem #07172766; font: var(--type-dense-weight) var(--type-dense-size)/var(--type-dense-line) var(--font-sans); }
+.csh-modal h3 { margin: 0 0 var(--space-2); font-size: var(--type-title3-size); }
+.csh-modal-links { display: flex; gap: var(--space-4); margin-bottom: var(--space-3); }
+.csh-modal a { display: inline-flex; align-items: center; min-height: var(--size-tap); color: #005b9a; text-decoration: underline; }
+.csh-placement-editor { border: 1px solid #dae2ea; border-radius: var(--radius-small); margin: var(--space-2) 0; padding: var(--space-3); display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
+.csh-field { display: flex; flex-direction: column; gap: var(--space-1); margin: var(--space-2) 0; font-weight: 600; }
+.csh-field input:not([type="checkbox"]), .csh-field select, .csh-field textarea { min-width: 0; width: 100%; border: 1px solid #9baabb; border-radius: var(--radius-small); background: #fff; color: #18304a; min-height: var(--size-tap); padding: var(--space-2); box-sizing: border-box; font: inherit; }
+/* 17pxにして，iOSが入力時に画面を拡大しないようにする。 */
+.csh-field input:not([type="checkbox"]), .csh-field select, .csh-field textarea { font-size: var(--type-body-size); }
 .csh-field textarea { min-height: 4rem; }
-.csh-field input[type="checkbox"] { width: 1.25rem; height: 1.25rem; }
-.csh-modal-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.csh-field input[type="checkbox"] { margin: 0; width: 1.25rem; height: 1.25rem; }
+/* 内容が長くても「保存」が常に見えるよう，下端に固定する。 */
+.csh-modal-actions { position: sticky; bottom: 0; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) 0 max(var(--space-3), env(safe-area-inset-bottom)); border-top: 1px solid #dae2ea; background: #fff; }
+.csh-field:has(> input[type="checkbox"]) { flex-direction: row-reverse; align-items: center; justify-content: flex-end; gap: var(--space-2); min-height: var(--size-tap); }
 .csh-modal button.csh-primary { background: #006d58; color: #fff; border-color: #006d58; }
 .csh-modal button.csh-danger { color: #ae2e2e; border-color: #ddaaaa; }
-.csh-error { color: #ad2424; min-height: 1rem; }
+.csh-error { margin: var(--space-3) 0; color: #ad2424; min-height: 1rem; }
 
 @media (max-width: 600px) {
   #csh-timetable .csh-header { align-items: flex-start; }
   #csh-timetable .csh-actions { width: 100%; }
+  #csh-timetable .csh-actions button { flex: 1 1 auto; padding-inline: var(--space-1); }
   #csh-timetable .csh-grid { grid-template-columns: 3rem repeat(var(--csh-days), minmax(8.5rem, 1fr)); min-width: calc(3rem + var(--csh-days) * 8.5rem); }
   .csh-overlay { align-items: end; padding: 0; }
-  .csh-modal { max-height: 92vh; width: 100%; border-radius: 16px 16px 0 0; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .csh-modal { max-height: 92vh; width: 100%; border-radius: var(--radius-large) var(--radius-large) 0 0; }
 }
