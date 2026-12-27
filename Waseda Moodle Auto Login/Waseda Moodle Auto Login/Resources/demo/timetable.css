@@ -87,9 +87,10 @@
 #csh-timetable .csh-card { min-width: 0; min-height: 5.9rem; background: #fff; border: 1px solid #e1e6eb; border-left: 5px solid #adb8bf; border-radius: var(--radius-small); box-shadow: 0 1px 2px #142b3e1c; padding: var(--space-2) var(--space-2) var(--space-1) var(--space-2); position: relative; box-sizing: border-box; }
 #csh-timetable .csh-card-title { display: block; min-height: 32px; color: #18304a; text-decoration: none; font-weight: 600; overflow-wrap: anywhere; }
 #csh-timetable .csh-card-title:hover { text-decoration: underline; }
-#csh-timetable .csh-card-room, #csh-timetable .csh-card-mode { color: #5a6a78; font-size: var(--type-caption-size); margin-top: var(--space-1); padding-right: var(--space-12); overflow-wrap: anywhere; }
+#csh-timetable .csh-card-room, #csh-timetable .csh-card-mode { color: #5a6a78; font-size: var(--type-caption-size); margin-top: var(--space-1); overflow-wrap: anywhere; }
 #csh-timetable .csh-card-edit { position: absolute; right: 4px; bottom: 4px; min-width: var(--size-tap); min-height: 32px; padding: var(--space-1); font-size: var(--type-caption-size); }
-/* 右下の「編集」と重ならないよう，題名の下に36px以上を確保する。 */
+/* 右下の「編集」と重ならないよう，下の2行だけ右を空け，題名の下に36px以上を確保する。 */
+#csh-timetable .csh-card > :is(.csh-card-room, .csh-card-mode):nth-last-child(-n + 3) { padding-right: var(--space-10); }
 #csh-timetable .csh-card > :first-child:nth-last-child(2) { margin-bottom: var(--space-10); }
 #csh-timetable .csh-card > :nth-child(2):nth-last-child(2) { margin-bottom: var(--space-3); }
 #csh-timetable .csh-note { border-left-color: #ef8a8a; padding-bottom: var(--space-10); }
