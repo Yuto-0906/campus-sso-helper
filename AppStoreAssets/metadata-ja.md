@@ -45,7 +45,7 @@ Better Waseda Moodleについて
 
 プライバシー
 
-パスワードはiOSのKeychainに保存し，端末のロック解除中にMicrosoftのログイン画面への入力だけに使用します。メールアドレスと時間割データはSafari機能拡張の端末内領域に保存します。履修科目の検索には早稲田大学のWebシラバスを利用します。開発者のサーバーへは送信しません。広告，アクセス解析，第三者トラッキングは使用していません。
+パスワードはiOSのKeychainに保存し，端末のロック解除中にMicrosoftのログイン画面への入力だけに使用します。メールアドレスと時間割データはSafari機能拡張の端末内領域に保存します。履修科目の検索には早稲田大学のWebシラバスを利用します。開発者のサーバーへは送信しません。アプリ本体の設定ガイド画面にはGoogle AdMobによる広告が表示され，買い切りのアプリ内課金で広告を非表示にできます。本アプリはApp Tracking Transparencyによる追跡許可を求めておらず，IDFAを用いたトラッキングや行動分析SDKは使用していません。広告と課金の詳細はプライバシーポリシーをご確認ください。
 
 ご注意
 
@@ -55,16 +55,11 @@ Better Waseda Moodleについて
 
 SSO,Safari,機能拡張,ログイン,大学,学生,時間割,シラバス,学習支援,自動入力,Microsoft
 
-## What's New 2.1.0
+## What's New 2.2.0
 
-- アプリ名を「WasePlus」に変更しました。Safariの時間割とログインを補助する機能拡張です。
-- Waseda Moodleのダッシュボードに時間割を追加しました。
-- シラバスから曜日・時限・教室を自動取得できるようにしました。
-- 科目の手動配置，メモ，色，予定メモ，学期切替に対応しました。
-- 前回の時間割と選択中の学期を復元し，最新情報を確認しながら表示できるようにしました。
-- ログイン補助の動作を改善し，パスワードの保存先をiOSのKeychainへ変更しました。
-- アプリ内にプライバシーポリシーとオープンソースライセンスの表示を追加しました。
-- 大学アカウントなしで試せる時間割サンプルを追加し，アプリアイコンを変更しました。
+- アプリ本体の設定ガイド画面に広告を追加しました。画面下部のバナー広告と，ごくまれに表示される全画面広告があります。
+- 買い切りのアプリ内課金（¥300）で広告を非表示にできるようにしました。「購入を復元」から機種変更後も復元できます。
+- プライバシーポリシーを更新し，広告とアプリ内課金についての説明を追加しました。
 
 ## Review Notes
 
@@ -76,28 +71,35 @@ Important security details:
 - Passwords are stored in the iOS Keychain using kSecAttrAccessibleWhenUnlockedThisDeviceOnly. The previous local-storage password is removed only after a successful migration. The email address and timetable preferences remain in local extension storage. Credentials are never sent to the developer.
 - The password is inserted only into the Microsoft-hosted password field during a user-initiated login flow.
 - MFA, consent, password-change, and other additional-verification screens are never bypassed.
-- The app contains no analytics, advertising, or tracking SDKs.
+- The containing app displays ads from Google AdMob (banner ads in a fixed 320x50 size at the bottom of the screen, and occasionally an interstitial ad after a page transition). Ads are not shown inside the Safari web extension. The interstitial frequency is limited by launch count, elapsed time, and a per-session cap.
+- The containing app offers a one-time, non-consumable in-app purchase ("Remove Ads", product ID: `jp.yuto.campusssohelper.removeads`) that hides all ads. A "Restore Purchases" button is available. The purchase can be tested in the App Store sandbox.
+- Google AdMob and the Google User Messaging Platform (UMP) SDK are used for advertising and consent management. The app does not request App Tracking Transparency permission and does not use the advertising identifier (IDFA) for tracking. Purchases are processed by Apple; the developer does not receive payment information.
+- The app's privacy policy explains advertising, consent, and the in-app purchase.
 - To review the timetable without an institutional account, open the containing app and tap "時間割のサンプルを試す" (Try the timetable sample). This offline page uses fictional courses and the same timetable renderer and editor as the extension. It supports term switching, course edits, colors, hiding, and schedule notes. Closing the sample discards its edits. It does not contact university or sign-in services.
 
 The live flow requires an active account issued by the supported educational institution. Such credentials cannot be shared with App Review. The containing app explains setup and data handling. Please contact the developer through App Store Connect if additional review material is required.
 
 This app is not affiliated with or endorsed by Waseda University, Moodle Pty Ltd, or Microsoft.
 
-Changes from the released version 2.0.0: timetable display, public syllabus lookups, restored term selection, cached timetable display, and password storage protection. Timetable data is obtained for the signed-in user on their own device, not through a developer backend. Syllabus requests are sequential, paced, and cached. We do not distribute course materials or bypass access controls. The containing app includes the MIT license and attribution for the Better Waseda Moodle reference implementation.
+Changes from the released version 2.0.0: timetable display, public syllabus lookups, restored term selection, cached timetable display, password storage protection, AdMob advertising in the containing app, and a one-time in-app purchase to remove ads. Timetable data is obtained for the signed-in user on their own device, not through a developer backend. Syllabus requests are sequential, paced, and cached. We do not distribute course materials or bypass access controls. The containing app includes the MIT license and attribution for the Better Waseda Moodle reference implementation.
 
 ## App Privacy
 
-Developerが収集するデータ: なし
+App Store Connectの「アプリのプライバシー」では，次の内容で回答する。AdMobの設定や配信地域によって申告内容が変わる可能性があるため，提出前にGoogleの最新の開示ガイドを確認する。
 
-端末上でのみ処理されるデータ:
+- 広告の有無: あり（Google AdMob。広告を表示するのはアプリ本体の設定ガイド画面のみ）
+- トラッキング: App Store Connectの質問には，Googleのデータ開示ガイドとAdMobの設定を確認して回答する。本アプリはApp Tracking Transparencyを実装せず，IDFAによるトラッキングを行わない。
+- 広告配信事業者によるデータ収集: 広告の配信・測定・不正防止のため，端末の識別子，使用状況データ，診断情報などがGoogleによって取得される場合がある。App Storeの定義に従い，「サードパーティ広告」を目的とするデータ収集として申告する。具体的な項目はGoogleの「App Storeのプライバシーデータ開示ガイド」に従う。
+- アプリ内課金: 買い切りの非消耗型課金（プロダクトID：`jp.yuto.campusssohelper.removeads`）。支払い情報はAppleが処理し，開発者は取得しない。
+
+端末上でのみ処理され，開発者が取得しないデータ:
 
 - 大学メールアドレス
 - パスワード
 - 自動ログインの設定
 - ログイン処理中であることを示す一時的な時刻情報
 - Moodleの利用者IDと科目IDに対応する時間割，メモ，シラバスキー
-
-第三者トラッキング: なし
+- 全画面広告の表示頻度を判定するための起動回数と最終表示日時
 
 ## Export Compliance
 
