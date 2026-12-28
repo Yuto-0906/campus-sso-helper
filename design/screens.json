@@ -1,0 +1,128 @@
+{
+  "widths": {
+    "small": 320,
+    "mobile": 390,
+    "tablet": 820,
+    "desktop": 1440
+  },
+  "screens": [
+    {
+      "name": "app-guide",
+      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/Base.lproj/Main.html",
+      "widths": [
+        "small",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "dark": true
+    },
+    {
+      "name": "popup",
+      "path": "extension/popup/popup.html",
+      "widths": [
+        "small",
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "dark": true,
+      "before": "design/popup-stub.js"
+    },
+    {
+      "name": "timetable-demo",
+      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "wait": 800,
+      "widths": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ]
+    },
+    {
+      "name": "timetable-all",
+      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "widths": [
+        "mobile",
+        "tablet"
+      ],
+      "run": "[...document.querySelectorAll('.csh-tabs button')].find((b) => b.textContent === 'すべて').click();"
+    },
+    {
+      "name": "timetable-long-names",
+      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "widths": [
+        "mobile",
+        "tablet"
+      ],
+      "run": "await new Promise((r) => setTimeout(r, 500)); document.querySelectorAll('.csh-card-title').forEach((title) => { title.textContent = '情報理工学における長い科目名の表示確認 Introduction to Interdisciplinary Engineering A'; }); document.querySelectorAll('.csh-unplaced-list .csh-card-mode').forEach((node) => node.remove());",
+      "wait": 400
+    },
+    {
+      "name": "timetable-editor",
+      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "run": "await new Promise((r) => setTimeout(r, 500)); document.querySelector('.csh-card-edit').click()",
+      "widths": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ]
+    },
+    {
+      "name": "timetable-editor-error",
+      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "widths": [
+        "mobile",
+        "tablet"
+      ],
+      "run": "await new Promise((r) => setTimeout(r, 500)); const press = (name) => [...document.querySelectorAll('button')].find((b) => b.textContent === name).click(); press('予定を追加'); press('保存'); await new Promise((r) => setTimeout(r, 100));"
+    },
+    {
+      "name": "timetable-status",
+      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "widths": [
+        "mobile"
+      ],
+      "run": "await new Promise((r) => setTimeout(r, 500)); [...document.querySelectorAll('button')].find((b) => b.textContent === '取得状況').click();"
+    },
+    {
+      "name": "timetable-editor-scrolled",
+      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "widths": [
+        "small",
+        "mobile"
+      ],
+      "run": "await new Promise((r) => setTimeout(r, 500)); document.querySelector('.csh-card-edit').click(); document.querySelector('.csh-modal').scrollTop = 9999;"
+    },
+    {
+      "name": "licenses",
+      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/legal/licenses.html",
+      "dark": true,
+      "widths": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ]
+    },
+    {
+      "name": "support",
+      "path": "docs/index.html",
+      "dark": true,
+      "widths": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ]
+    },
+    {
+      "name": "privacy",
+      "path": "docs/privacy.html",
+      "dark": true,
+      "widths": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ]
+    }
+  ]
+}
