@@ -1,140 +1,180 @@
-import Combine
 import Foundation
 import StoreKit
 
-enum PurchaseOutcome: Equatable {
-    case purchased
-    case cancelled
-    case pending
-    case unavailable
-    case failed(String)
-}
+enum TipTier: String, CaseIterable, Sendable {
+    case small
+    case medium
+    case large
 
-enum RestoreOutcome: Equatable {
-    case restored(adFree: Bool)
-    case cancelled
-    case failed(String)
-}
-
-/// 広告を非表示にする買い切りの購入状態を管理する。
-@MainActor
-final class PurchaseManager: ObservableObject {
-    /// App Store Connectで作成する非消耗型のプロダクトID。
-    static let adFreeProductID = "jp.yuto.campusssohelper.removeads"
-
-    @Published private(set) var isAdFree = false
-    @Published private(set) var displayPrice: String?
-    @Published private(set) var isBusy = false
-    @Published private(set) var hasResolvedEntitlement = false
-
-    private var updatesTask: Task<Void, Never>?
-    private var didStart = false
-
-    func start() {
-        guard !didStart else { return }
-        didStart = true
-
-        updatesTask = Task { [weak self] in
-            for await result in Transaction.updates {
-                guard let self = self else { return }
-                await self.handle(transactionResult: result)
-            }
-        }
-        Task { [weak self] in
-            await self?.refreshEntitlements()
-        }
-        Task { [weak self] in
-            await self?.loadProduct()
+    var productID: String {
+        switch self {
+        case .small:
+            return "jp.yuto.campusssohelper.tip.small"
+        case .medium:
+            return "jp.yuto.campusssohelper.tip.medium"
+        case .large:
+            return "jp.yuto.campusssohelper.tip.large"
         }
     }
 
-    func purchase() async -> PurchaseOutcome {
-        guard !isBusy else {
-            return .failed("購入処理中です。しばらくお待ちください。")
+    var fallbackPrice: String {
+        switch self {
+        case .small:
+            return "¥160"
+        case .medium:
+            return "¥300"
+        case .large:
+            return "¥500"
         }
-        isBusy = true
-        defer { isBusy = false }
+    }
+
+    static var allProductIDs: [String] {
+        allCases.map(\.productID)
+    }
+}
+
+@MainActor
+final class PurchaseManager {
+    private(set) var productsByTier: [TipTier: Product] = [:]
+    private(set) var isPurchasing = false
+    private(set) var activeTier: TipTier?
+    private(set) var statusMessage = ""
+    private(set) var statusKind: String = "info"
+
+    var onStateChange: (() -> Void)?
+
+    private var updatesTask: Task<Void, Never>?
+
+    deinit {
+        updatesTask?.cancel()
+    }
+
+    func start() {
+        if updatesTask == nil {
+            updatesTask = Task { [weak self] in
+                for await result in Transaction.updates {
+                    guard let self else { return }
+                    await self.handleTransactionUpdate(result)
+                }
+            }
+        }
+        Task { [weak self] in
+            await self?.loadProducts()
+        }
+    }
+
+    func loadProducts() async {
+        do {
+            let loaded = try await Product.products(for: TipTier.allProductIDs)
+            var mapped: [TipTier: Product] = [:]
+            for tier in TipTier.allCases {
+                if let product = loaded.first(where: { $0.id == tier.productID }) {
+                    mapped[tier] = product
+                }
+            }
+            productsByTier = mapped
+            notifyStateChanged()
+        } catch {
+            notifyStateChanged()
+        }
+    }
+
+    func displayPrice(for tier: TipTier) -> String {
+        productsByTier[tier]?.displayPrice ?? tier.fallbackPrice
+    }
+
+    func purchase(tier: TipTier) async {
+        guard !isPurchasing else { return }
+        isPurchasing = true
+        activeTier = tier
+        statusKind = "info"
+        statusMessage = "App Storeに接続しています…"
+        notifyStateChanged()
+
+        defer {
+            isPurchasing = false
+            activeTier = nil
+            notifyStateChanged()
+        }
+
+        if productsByTier[tier] == nil {
+            await loadProducts()
+        }
+        guard let product = productsByTier[tier] else {
+            statusKind = "error"
+            statusMessage = "応援チップを読み込めませんでした。通信状況を確認してもう一度お試しください。"
+            return
+        }
 
         do {
-            let products = try await Product.products(for: [Self.adFreeProductID])
-            guard let product = products.first else {
-                return .unavailable
-            }
-            displayPrice = product.displayPrice
-
             let result = try await product.purchase()
             switch result {
             case .success(let verification):
-                switch verification {
-                case .verified(let transaction):
-                    await transaction.finish()
-                    await refreshEntitlements()
-                    if isAdFree {
-                        return .purchased
-                    }
-                    return .failed("購入の確認が完了しませんでした。しばらくしてから再度お試しください。")
-                case .unverified:
-                    return .failed("購入の確認が完了しませんでした。しばらくしてから再度お試しください。")
-                }
+                let transaction = try checkVerified(verification)
+                await transaction.finish()
+                statusKind = "success"
+                statusMessage = "応援ありがとうございます！いただいたお気持ちは開発と維持に大切に使います。"
             case .userCancelled:
-                return .cancelled
+                statusKind = "info"
+                statusMessage = ""
             case .pending:
-                return .pending
+                statusKind = "info"
+                statusMessage = "購入の承認待ちです。承認後に完了します。"
             @unknown default:
-                return .failed("購入を完了できませんでした。")
+                statusKind = "error"
+                statusMessage = "購入処理を完了できませんでした。"
             }
         } catch {
-            return .failed("購入を完了できませんでした。通信状態を確認して再度お試しください。")
+            statusKind = "error"
+            statusMessage = "応援の送信に失敗しました。時間をおいて再度お試しください。"
         }
     }
 
-    func restore() async -> RestoreOutcome {
-        guard !isBusy else {
-            return .failed("購入の確認中です。しばらくお待ちください。")
+    func webStatePayload() -> [String: Any] {
+        var tiers: [String: Any] = [:]
+        for tier in TipTier.allCases {
+            tiers[tier.rawValue] = [
+                "price": displayPrice(for: tier),
+                "available": productsByTier[tier] != nil
+            ]
         }
-        isBusy = true
-        defer { isBusy = false }
+        return [
+            "tiers": tiers,
+            "isPurchasing": isPurchasing,
+            "activeTier": activeTier?.rawValue ?? NSNull(),
+            "statusMessage": statusMessage,
+            "statusKind": statusKind
+        ]
+    }
 
+    private func handleTransactionUpdate(_ result: VerificationResult<Transaction>) async {
         do {
-            try await AppStore.sync()
-            await refreshEntitlements()
-            return .restored(adFree: isAdFree)
-        } catch let error as StoreKitError {
-            if case .userCancelled = error {
-                return .cancelled
+            let transaction = try checkVerified(result)
+            if TipTier.allProductIDs.contains(transaction.productID) {
+                await transaction.finish()
+                statusKind = "success"
+                statusMessage = "応援ありがとうございます！いただいたお気持ちは開発と維持に大切に使います。"
+                notifyStateChanged()
             }
-            return .failed("購入の復元を完了できませんでした。通信状態を確認して再度お試しください。")
         } catch {
-            return .failed("購入の復元を完了できませんでした。通信状態を確認して再度お試しください。")
+            // Ignore unverified transactions.
         }
     }
 
-    private func refreshEntitlements() async {
-        var owned = false
-        for await result in Transaction.currentEntitlements {
-            guard case .verified(let transaction) = result else { continue }
-            guard transaction.productID == Self.adFreeProductID, transaction.revocationDate == nil else {
-                continue
-            }
-            owned = true
-        }
-        isAdFree = owned
-        hasResolvedEntitlement = true
-    }
-
-    private func loadProduct() async {
-        do {
-            let products = try await Product.products(for: [Self.adFreeProductID])
-            displayPrice = products.first?.displayPrice
-        } catch {
-            displayPrice = nil
+    private func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
+        switch result {
+        case .unverified:
+            throw StoreError.failedVerification
+        case .verified(let safe):
+            return safe
         }
     }
 
-    private func handle(transactionResult: VerificationResult<Transaction>) async {
-        guard case .verified(let transaction) = transactionResult else { return }
-        guard transaction.productID == Self.adFreeProductID else { return }
-        await transaction.finish()
-        await refreshEntitlements()
+    private func notifyStateChanged() {
+        onStateChange?()
     }
+}
+
+enum StoreError: Error {
+    case failedVerification
 }

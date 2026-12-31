@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
     <meta charset="utf-8">
@@ -10,84 +10,123 @@
     <main>
         <header>
             <h1>WasePlus</h1>
-            <p>Safariで開くWaseda Moodleに自動ログインし、時間割もそのまま表示できる拡張機能です。</p>
+            <p>Waseda Moodle のログイン操作を短くし，ダッシュボードに時間割を表示する Safari 機能拡張です。パスワードやメールアドレスは一切保存しません。</p>
         </header>
 
         <div class="lead-action">
-            <a class="primary-action" id="open-settings" href="campus-sso-helper://extension-settings">Safariの拡張機能設定を開く</a>
-            <p class="note">自動で開かないときは、設定アプリから「アプリ」→「Safari」→「機能拡張」を開いてください。</p>
-            <p class="action-status" id="action-status" aria-live="polite"></p>
+            <a id="open-extension-settings" class="primary-action" href="campus-sso-helper://extension-settings">Safari で機能拡張を有効にする</a>
+            <p class="note">iOS 26.2 以降では Safari の機能拡張設定を直接開きます。開けない場合は，設定アプリ → アプリ → Safari → 機能拡張 → WasePlus の順に開いてください。</p>
+            <p id="action-status" class="action-status" role="status" aria-live="polite"></p>
         </div>
 
-        <section aria-labelledby="setup-title">
-            <h2 id="setup-title">設定手順</h2>
+        <section aria-labelledby="setup-heading">
+            <h2 id="setup-heading">はじめかた</h2>
             <ol class="list steps">
                 <li>
-                    <p class="step-title">「機能拡張」からWasePlusを選ぶ</p>
-                    <p>Safariの設定で「機能拡張」を開き、WasePlusを選びます。</p>
+                    <p class="step-title">機能拡張をオンにする</p>
+                    <p>設定 → アプリ → Safari → 機能拡張 → WasePlus を開いてオンにします。</p>
                     <figure class="step-shot">
                         <picture>
                             <source srcset="../guide/step1-extensions-dark.png" media="(prefers-color-scheme: dark)">
-                            <img src="../guide/step1-extensions.png" alt="iPhoneのSafari設定で「機能拡張」を選ぶ画面" width="786" height="500" loading="eager">
+                            <img src="../guide/step1-extensions.png" alt="設定アプリの Safari 機能拡張一覧で WasePlus を選ぶ画面" width="786" height="500">
                         </picture>
                     </figure>
                 </li>
                 <li>
-                    <p class="step-title">拡張機能と3つのサイトを許可する</p>
-                    <p>「機能拡張を許可」をオンにして、下の3サイトをすべて「許可」にします。</p>
+                    <p class="step-title">アクセス許可を「許可」にする</p>
+                    <p>login.microsoftonline.com，wsdmoodle.waseda.jp，wsl.waseda.jp の 3 つをすべて「許可」にします。初期設定はこれだけで完了です。</p>
                     <figure class="step-shot">
                         <picture>
                             <source srcset="../guide/step2-permissions-dark.png" media="(prefers-color-scheme: dark)">
-                            <img src="../guide/step2-permissions.png" alt="WasePlusの機能拡張を許可し、3つのサイトへのアクセスを許可にした画面" width="786" height="1111" loading="lazy">
+                            <img src="../guide/step2-permissions.png" alt="WasePlus の Web サイトアクセス許可を許可にする画面" width="786" height="1111">
                         </picture>
                     </figure>
                 </li>
                 <li>
-                    <p class="step-title">Safariでメールとパスワードを保存する</p>
-                    <p>Safariのアドレスバー横の拡張機能メニューからWasePlusを開き、大学のメールアドレスとMyWasedaのパスワードを保存します。</p>
-                    <figure class="step-shot">
-                        <picture>
-                            <source srcset="../guide/step3-popup-dark.png" media="(prefers-color-scheme: dark)">
-                            <img src="../guide/step3-popup.png" alt="SafariのWasePlusポップアップでメールアドレスとパスワードを入力して保存する画面" width="786" height="736" loading="lazy">
-                        </picture>
-                    </figure>
+                    <p class="step-title">Moodle を開く</p>
+                    <p>Safari で Moodle を開くと，ログイン画面を飛ばして早稲田アカウントを選びます。パスワード入力は Apple 標準の「パスワード（Face ID）」を使ってください。ログイン後はダッシュボードに時間割が表示されます。</p>
                 </li>
             </ol>
-            <p class="note">設定が終わったら、SafariでWaseda Moodleを開くだけで自動ログインと時間割の表示が動きます。</p>
+            <p class="note">早稲田の Microsoft アカウントが複数表示される場合は，誤選択を防ぐため自動クリックを行いません。</p>
         </section>
 
-        <section id="purchase-section" aria-labelledby="purchase-title">
-            <h2 id="purchase-title">広告</h2>
+        <section id="support-section" aria-labelledby="support-heading">
+            <h2 id="support-heading">開発者を応援する</h2>
             <div class="list">
-                <div class="row" id="purchase-owned" hidden>
-                    <span>広告は非表示です</span>
-                    <span class="value">購入済み</span>
-                </div>
-                <a class="row link" id="purchase-button" href="campus-sso-helper://remove-ads">
-                    <span>広告を非表示にする</span>
-                    <span class="value" id="purchase-price"></span>
+                <a id="tip-small" class="row" href="campus-sso-helper://tip-small">
+                    <span>コーヒー1杯で応援</span>
+                    <span id="tip-small-price" class="value">¥160</span>
                 </a>
-                <a class="row link" id="restore-button" href="campus-sso-helper://restore-purchase">購入を復元</a>
-                <a class="row link" id="ad-privacy-button" href="campus-sso-helper://ad-privacy-options" hidden>広告のプライバシー設定</a>
+                <a id="tip-medium" class="row" href="campus-sso-helper://tip-medium">
+                    <span>カフェラテで応援</span>
+                    <span id="tip-medium-price" class="value">¥300</span>
+                </a>
+                <a id="tip-large" class="row" href="campus-sso-helper://tip-large">
+                    <span>ランチで応援</span>
+                    <span id="tip-large-price" class="value">¥500</span>
+                </a>
             </div>
-            <p class="note">一度購入すると、このアプリ内の広告がずっと非表示になります。機種変更したときは「購入を復元」から引き継げます。</p>
-            <p class="action-status" id="purchase-status" aria-live="polite"></p>
+            <p id="tip-status" class="action-status" role="status" aria-live="polite"></p>
+            <p class="note">WasePlus はすべての機能を広告なし・無料で利用できます。応援チップは任意の消耗型アイテムであり，購入しても機能や表示は変わりません。</p>
         </section>
 
-        <section aria-labelledby="privacy-title">
-            <h2 id="privacy-title">プライバシーと情報</h2>
+        <section aria-labelledby="privacy-heading">
+            <h2 id="privacy-heading">プライバシーと情報</h2>
+            <p class="note">パスワードやメールアドレスは一切保存しません。広告 SDK やアクセス解析も使っていません。時間割データだけをお使いの端末の Safari 内に保存します。旧バージョン（2.2 以前）で保存されていた資格情報は，更新後の起動時に自動で削除されます。</p>
             <div class="list">
                 <a class="row link" href="../legal/privacy.html">プライバシーポリシー</a>
                 <a class="row link" href="../legal/licenses.html">オープンソースライセンス</a>
+                <a class="row link" href="https://yuto-0906.github.io/campus-sso-helper/">サポートサイト</a>
+                <a class="row link" href="campus-sso-helper://app-settings">設定アプリを開く</a>
             </div>
-            <p class="note">パスワードはこの端末のキーチェーンに保存され、Microsoftのログイン画面への入力にだけ使います。メールアドレスや時間割も端末内にのみ保存します。</p>
-            <p class="note">このアプリではGoogle AdMobの広告を表示します。広告配信のため、Googleが端末情報や広告の表示・操作に関する情報を取得する場合があります。</p>
         </section>
-
-        <footer>
-            <p class="note">時間割機能は mkihr-ojisan 氏の <a href="https://github.com/mkihr-ojisan/better-waseda-moodle">Better Waseda Moodle</a>（MIT License）を参考に作成しています。</p>
-            <p class="note">早稲田大学・Moodle Pty Ltd・Microsoftとは関係のない非公式アプリです。</p>
-        </footer>
     </main>
+
+    <script>
+        (function () {
+            const actionStatus = document.getElementById("action-status");
+            const supportSection = document.getElementById("support-section");
+            const tipStatus = document.getElementById("tip-status");
+            const priceElements = {
+                small: document.getElementById("tip-small-price"),
+                medium: document.getElementById("tip-medium-price"),
+                large: document.getElementById("tip-large-price"),
+            };
+
+            window.wasePlusSetActionStatus = function (message, isError) {
+                if (!actionStatus) return;
+                actionStatus.textContent = message || "";
+                actionStatus.classList.toggle("error", Boolean(isError));
+            };
+
+            window.wasePlusSetTipState = function (state) {
+                if (!state || !supportSection) return;
+                const isPurchasing = Boolean(state.isPurchasing);
+                supportSection.dataset.busy = isPurchasing ? "true" : "false";
+
+                const tiers = state.tiers && typeof state.tiers === "object" ? state.tiers : {};
+                for (const key of ["small", "medium", "large"]) {
+                    const el = priceElements[key];
+                    const row = document.getElementById("tip-" + key);
+                    const tier = tiers[key];
+                    if (el) {
+                        if (isPurchasing && state.activeTier === key) {
+                            el.textContent = "処理中…";
+                        } else if (tier && tier.price) {
+                            el.textContent = tier.price;
+                        }
+                    }
+                    if (row) {
+                        row.setAttribute("aria-disabled", isPurchasing ? "true" : "false");
+                    }
+                }
+
+                if (tipStatus) {
+                    tipStatus.textContent = state.statusMessage || "";
+                    tipStatus.classList.toggle("error", state.statusKind === "error");
+                }
+            };
+        })();
+    </script>
 </body>
 </html>

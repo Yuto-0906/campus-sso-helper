@@ -18,6 +18,16 @@
       "dark": true
     },
     {
+      "name": "app-guide-tips",
+      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/Base.lproj/Main.html",
+      "widths": [
+        "small",
+        "mobile"
+      ],
+      "dark": true,
+      "run": "window.wasePlusSetTipState({ isPurchasing: false, activeTier: null, statusKind: 'success', statusMessage: '応援ありがとうございます！いただいたお気持ちは開発と維持に大切に使います。', tiers: { small: { available: true, price: '¥160' }, medium: { available: true, price: '¥300' }, large: { available: true, price: '¥500' } } });"
+    },
+    {
       "name": "popup",
       "path": "extension/popup/popup.html",
       "widths": [

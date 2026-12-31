@@ -1,65 +1,66 @@
 import Foundation
 import Security
 
-/// A device-only password item owned by the Safari extension's signing identity.
-final class CredentialStore {
+protocol KeychainStore {
+    func delete(query: CFDictionary) -> OSStatus
+}
+
+struct SystemKeychainStore: KeychainStore {
+    func delete(query: CFDictionary) -> OSStatus {
+        SecItemDelete(query)
+    }
+}
+
+enum CredentialStoreError: Error, LocalizedError {
+    case keychainFailure(OSStatus)
+
+    var errorDescription: String? {
+        switch self {
+        case .keychainFailure(let status):
+            return "Keychain error: \(status)"
+        }
+    }
+}
+
+/// Removes legacy Microsoft passwords saved by older versions of WasePlus.
+/// Version 2.3.0+ never stores or reads credentials; authentication is delegated to Apple Passwords / Face ID.
+struct CredentialStore {
+    static let defaultService = "jp.yuto.campusssohelper.credentials"
+    static let defaultAccount = "microsoft-password"
+
+    private let store: KeychainStore
     private let service: String
-    private let account = "microsoft-password"
+    private let account: String
 
-    init(service: String = "jp.yuto.campusssohelper.credentials") {
+    init(
+        store: KeychainStore = SystemKeychainStore(),
+        service: String = CredentialStore.defaultService,
+        account: String = CredentialStore.defaultAccount
+    ) {
+        self.store = store
         self.service = service
+        self.account = account
     }
 
-    private var query: [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword,
-         kSecAttrService as String: service,
-         kSecAttrAccount as String: account]
-    }
-
-    enum StoreError: Error {
-        case invalidPassword
-        case keychain(OSStatus)
-    }
-
-    func load() throws -> String? {
-        var request = query
-        request[kSecReturnData as String] = true
-        request[kSecMatchLimit as String] = kSecMatchLimitOne
-        var result: CFTypeRef?
-        let status = SecItemCopyMatching(request as CFDictionary, &result)
-        if status == errSecItemNotFound { return nil }
-        guard status == errSecSuccess else { throw StoreError.keychain(status) }
-        guard let data = result as? Data,
-              let password = String(data: data, encoding: .utf8) else {
-            throw StoreError.invalidPassword
+    /// Deletes any legacy Keychain entry left by versions earlier than 2.3.0.
+    /// Returns true if an item was removed, or false if no item was stored.
+    @discardableResult
+    func purgeLegacyPassword() throws -> Bool {
+        let status = store.delete(query: baseQuery() as CFDictionary)
+        if status == errSecSuccess {
+            return true
         }
-        return password
-    }
-
-    func save(_ password: String, overwrite: Bool = true) throws {
-        guard !password.isEmpty, password.utf8.count <= 4096 else {
-            throw StoreError.invalidPassword
-        }
-        if !overwrite, try load() != nil { return }
-        let attributes: [String: Any] = [
-            kSecValueData as String: Data(password.utf8),
-            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        ]
-        let status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
         if status == errSecItemNotFound {
-            var item = query
-            item.merge(attributes) { _, value in value }
-            let added = SecItemAdd(item as CFDictionary, nil)
-            guard added == errSecSuccess else { throw StoreError.keychain(added) }
-        } else if status != errSecSuccess {
-            throw StoreError.keychain(status)
+            return false
         }
+        throw CredentialStoreError.keychainFailure(status)
     }
 
-    func remove() throws {
-        let status = SecItemDelete(query as CFDictionary)
-        guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw StoreError.keychain(status)
-        }
+    private func baseQuery() -> [String: Any] {
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account
+        ]
     }
 }

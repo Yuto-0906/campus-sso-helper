@@ -86,8 +86,7 @@
     }
     const profile = document.querySelector('a[href*="/user/profile.php?id="]')?.href.match(/[?&]id=(\d+)/)?.[1];
     const moodleUser = profile ? null : document.documentElement.innerHTML.match(/["']userid["']\s*:\s*(\d+)/)?.[1];
-    const prefs = profile || moodleUser ? {} : await api.storage.local.get(["userId"]);
-    const identity = profile || moodleUser || prefs.userId || "local";
+    const identity = profile || moodleUser || "local";
     state.storageKey = `csh-timetable-v1:${identity}`;
     const saved = (await api.storage.local.get(state.storageKey))[state.storageKey] ?? {};
     // Keep each map independent across the Safari storage bridge and accept

@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "WasePlus",
   "short_name": "WasePlus",
-  "description": "Waseda Moodleのログイン補助と時間割表示を行う非公式のSafari機能拡張です。",
-  "version": "2.1.0",
+  "description": "Waseda Moodleのログイン補助と時間割表示を行う非公式のSafari機能拡張です。パスワードやメールアドレスは保存しません。",
+  "version": "2.3.0",
   "permissions": ["storage", "nativeMessaging"],
   "host_permissions": [
     "https://wsdmoodle.waseda.jp/*",

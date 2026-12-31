@@ -1,13 +1,5 @@
-//
-//  ViewController.swift
-//  Waseda Moodle Auto Login
-//
-//  Created by 源間悠翔 on 2026/07/17.
-//
-
-import Combine
-import UIKit
 import SafariServices
+import UIKit
 import WebKit
 
 class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHandler {
@@ -16,55 +8,42 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
 
     private let extensionBundleIdentifier = "jp.yuto.campusssohelper.Extension"
     private let purchaseManager = PurchaseManager()
-    private lazy var adManager = AdManager(purchaseManager: purchaseManager)
-    private let bannerHostView = UIView()
-    private let bannerTopSeparator = UIView()
-    private static let bannerTopSpacing: CGFloat = 8
-    private var bannerHeightConstraint: NSLayoutConstraint?
-    private var cancellables = Set<AnyCancellable>()
-    private var didFinishInitialNavigation = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        self.webView.navigationDelegate = self
-        self.webView.scrollView.isScrollEnabled = true
+        view.backgroundColor = .systemGroupedBackground
+        configureWebViewLayout()
 
-        self.webView.configuration.userContentController.add(self, name: "controller")
+        webView.navigationDelegate = self
+        webView.scrollView.isScrollEnabled = true
+        webView.configuration.userContentController.add(self, name: "controller")
+        webView.loadFileURL(
+            Bundle.main.url(forResource: "Main", withExtension: "html")!,
+            allowingReadAccessTo: Bundle.main.resourceURL!
+        )
 
-        configureBannerLayout()
-        observePurchaseState()
-        configureAdvertising()
-
-        let startURL = Bundle.main.url(forResource: "Main", withExtension: "html")!
-        self.webView.loadFileURL(startURL, allowingReadAccessTo: Bundle.main.resourceURL!)
+        purchaseManager.onStateChange = { [weak self] in
+            self?.syncTipStateToWebView()
+        }
+        purchaseManager.start()
     }
 
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        updateBannerHeight()
+    private func configureWebViewLayout() {
+        webView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.deactivate(view.constraints.filter { constraint in
+            constraint.firstItem === webView || constraint.secondItem === webView
+        })
+        NSLayoutConstraint.activate([
+            webView.topAnchor.constraint(equalTo: view.topAnchor),
+            webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            webView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        let supportsDirectSettings: Bool
-        if #available(iOS 26.2, *) {
-            supportsDirectSettings = true
-        } else {
-            supportsDirectSettings = false
-        }
-
-        let script = "document.documentElement.dataset.directSettings = '\(supportsDirectSettings ? "true" : "false")';"
-        webView.evaluateJavaScript(script)
-
-        syncPurchaseUI()
-        updateAdPrivacyLink(isRequired: adManager.isPrivacyOptionsRequired)
-        updatePurchaseBusy(purchaseManager.isBusy)
-
-        if didFinishInitialNavigation {
-            adManager.interstitialOpportunityDidArrive()
-        } else {
-            didFinishInitialNavigation = true
-        }
+        syncTipStateToWebView()
     }
 
     func webView(
@@ -72,271 +51,84 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
         decidePolicyFor navigationAction: WKNavigationAction,
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
-        guard let url = navigationAction.request.url,
-              url.scheme == "campus-sso-helper" else {
+        guard let url = navigationAction.request.url else {
             decisionHandler(.allow)
             return
         }
 
-        decisionHandler(.cancel)
+        if url.scheme == "campus-sso-helper" {
+            handleAppAction(url)
+            decisionHandler(.cancel)
+            return
+        }
 
-        switch url.host {
+        if navigationAction.navigationType == .linkActivated,
+           let scheme = url.scheme?.lowercased(),
+           scheme == "http" || scheme == "https" {
+            UIApplication.shared.open(url)
+            decisionHandler(.cancel)
+            return
+        }
+
+        decisionHandler(.allow)
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let action = message.body as? String else { return }
+        handleActionName(action)
+    }
+
+    private func handleAppAction(_ url: URL) {
+        handleActionName(url.host ?? "")
+    }
+
+    private func handleActionName(_ action: String) {
+        switch action {
         case "extension-settings":
             openExtensionSettings()
         case "app-settings":
             openAppSettings()
-        case "remove-ads":
-            purchaseAdFree()
-        case "restore-purchase":
-            restorePurchase()
-        case "ad-privacy-options":
-            adManager.presentPrivacyOptions(from: self)
+        case "tip-small":
+            Task { [weak self] in
+                await self?.purchaseManager.purchase(tier: .small)
+            }
+        case "tip-medium":
+            Task { [weak self] in
+                await self?.purchaseManager.purchase(tier: .medium)
+            }
+        case "tip-large":
+            Task { [weak self] in
+                await self?.purchaseManager.purchase(tier: .large)
+            }
         default:
-            updateStatus("この操作を開けませんでした。", isError: true)
+            break
         }
     }
 
-    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-    }
-
-    private func configureBannerLayout() {
-        bannerHostView.translatesAutoresizingMaskIntoConstraints = false
-        bannerHostView.clipsToBounds = true
-        bannerHostView.isHidden = true
-        view.addSubview(bannerHostView)
-
-        bannerTopSeparator.translatesAutoresizingMaskIntoConstraints = false
-        bannerTopSeparator.backgroundColor = .separator
-        bannerHostView.addSubview(bannerTopSeparator)
-
-        // ライトだけの画面でも広告枠が黒い帯にならないよう，表示中のページの背景色に合わせる。
-        webView.publisher(for: \.underPageBackgroundColor)
-            .receive(on: RunLoop.main)
-            .sink { [weak self] color in
-                self?.bannerHostView.backgroundColor = color ?? .systemBackground
-            }
-            .store(in: &cancellables)
-
-        webView.translatesAutoresizingMaskIntoConstraints = false
-        let separatorHeight = 1.0 / max(traitCollection.displayScale, 1.0)
-        NSLayoutConstraint.activate([
-            webView.topAnchor.constraint(equalTo: view.topAnchor),
-            webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            webView.bottomAnchor.constraint(equalTo: bannerHostView.topAnchor),
-            bannerHostView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            bannerHostView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            bannerHostView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            bannerTopSeparator.topAnchor.constraint(equalTo: bannerHostView.topAnchor),
-            bannerTopSeparator.leadingAnchor.constraint(equalTo: bannerHostView.leadingAnchor),
-            bannerTopSeparator.trailingAnchor.constraint(equalTo: bannerHostView.trailingAnchor),
-            bannerTopSeparator.heightAnchor.constraint(equalToConstant: separatorHeight)
-        ])
-
-        let heightConstraint = bannerHostView.heightAnchor.constraint(equalToConstant: 0)
-        heightConstraint.isActive = true
-        bannerHeightConstraint = heightConstraint
-    }
-
-    private func observePurchaseState() {
-        purchaseManager.$isAdFree
-            .receive(on: RunLoop.main)
-            .sink { [weak self] _ in
-                self?.syncPurchaseUI()
-            }
-            .store(in: &cancellables)
-
-        purchaseManager.$displayPrice
-            .receive(on: RunLoop.main)
-            .sink { [weak self] _ in
-                self?.syncPurchaseUI()
-            }
-            .store(in: &cancellables)
-
-        purchaseManager.$isBusy
-            .receive(on: RunLoop.main)
-            .sink { [weak self] busy in
-                self?.updatePurchaseBusy(busy)
-            }
-            .store(in: &cancellables)
-    }
-
-    private func configureAdvertising() {
-        adManager.onBannerVisibilityChanged = { [weak self] visible in
-            self?.setBannerVisible(visible)
+    private func syncTipStateToWebView() {
+        guard let data = try? JSONSerialization.data(withJSONObject: purchaseManager.webStatePayload()),
+              let json = String(data: data, encoding: .utf8) else {
+            return
         }
-        adManager.onPrivacyOptionsChanged = { [weak self] required in
-            self?.updateAdPrivacyLink(isRequired: required)
-        }
-        purchaseManager.start()
-        adManager.start(from: self, bannerContainer: bannerHostView)
-    }
-
-    private func updateBannerHeight() {
-        guard let heightConstraint = bannerHeightConstraint else { return }
-        let height: CGFloat = bannerHostView.isHidden
-            ? 0
-            : AdManager.bannerHeight + Self.bannerTopSpacing + view.safeAreaInsets.bottom
-        if heightConstraint.constant != height {
-            heightConstraint.constant = height
-        }
-    }
-
-    private func setBannerVisible(_ visible: Bool) {
-        if bannerHostView.isHidden == !visible { return }
-        bannerHostView.isHidden = !visible
-        updateBannerHeight()
-        view.layoutIfNeeded()
-    }
-
-    private func purchaseAdFree() {
-        guard !purchaseManager.isBusy else { return }
-        Task { [weak self] in
-            guard let self = self else { return }
-            self.setPurchaseStatus("購入画面を開いています…")
-            let outcome = await self.purchaseManager.purchase()
-            switch outcome {
-            case .purchased:
-                self.setPurchaseStatus("広告を非表示にしました。")
-            case .cancelled:
-                self.setPurchaseStatus("")
-            case .pending:
-                self.setPurchaseStatus("購入は承認待ちです。承認が完了すると広告が非表示になります。")
-            case .unavailable:
-                self.setPurchaseStatus("現在この購入を利用できません。App Storeでアプリの購入が制限されていないか確認してください。", isError: true)
-            case .failed(let message):
-                self.setPurchaseStatus(message, isError: true)
-            }
-        }
-    }
-
-    private func restorePurchase() {
-        guard !purchaseManager.isBusy else { return }
-        Task { [weak self] in
-            guard let self = self else { return }
-            self.setPurchaseStatus("購入を確認しています…")
-            let outcome = await self.purchaseManager.restore()
-            switch outcome {
-            case .restored(let adFree):
-                if adFree {
-                    self.setPurchaseStatus("購入を復元し、広告を非表示にしました。")
-                } else {
-                    self.setPurchaseStatus("復元できる購入が見つかりませんでした。")
-                }
-            case .cancelled:
-                self.setPurchaseStatus("")
-            case .failed(let message):
-                self.setPurchaseStatus(message, isError: true)
-            }
-        }
-    }
-
-    private func syncPurchaseUI() {
-        guard webView.url != nil else { return }
-        let adFree = purchaseManager.isAdFree ? "true" : "false"
-        let price = javaScriptStringLiteral(purchaseManager.displayPrice ?? "")
-        let script = """
-        (() => {
-            const section = document.getElementById('purchase-section');
-            if (!section) return;
-            const adFree = \(adFree);
-            section.dataset.adFree = adFree ? 'true' : 'false';
-            const price = document.getElementById('purchase-price');
-            if (price) price.textContent = \(price);
-            const owned = document.getElementById('purchase-owned');
-            if (owned) owned.hidden = !adFree;
-            const buy = document.getElementById('purchase-button');
-            if (buy) buy.hidden = adFree;
-            const restore = document.getElementById('restore-button');
-            if (restore) restore.hidden = adFree;
-        })();
-        """
-        webView.evaluateJavaScript(script)
-    }
-
-    private func updatePurchaseBusy(_ busy: Bool) {
-        guard webView.url != nil else { return }
-        let value = busy ? "true" : "false"
-        let script = """
-        (() => {
-            const section = document.getElementById('purchase-section');
-            if (section) section.dataset.busy = '\(value)';
-        })();
-        """
-        webView.evaluateJavaScript(script)
-    }
-
-    private func updateAdPrivacyLink(isRequired: Bool) {
-        guard webView.url != nil else { return }
-        let hidden = isRequired ? "false" : "true"
-        let script = """
-        (() => {
-            const button = document.getElementById('ad-privacy-button');
-            if (button) button.hidden = \(hidden);
-        })();
-        """
-        webView.evaluateJavaScript(script)
+        webView.evaluateJavaScript("window.wasePlusSetTipState && window.wasePlusSetTipState(\(json));")
     }
 
     private func openExtensionSettings() {
         if #available(iOS 26.2, *) {
-            SFSafariSettings.openExtensionsSettings(
-                forIdentifiers: [extensionBundleIdentifier]
-            ) { [weak self] error in
-                guard let error else { return }
-                DispatchQueue.main.async {
-                    self?.updateStatus("Safari機能拡張の設定を開けなかったため、アプリ設定を開きます。", isError: true)
-                    self?.openAppSettings()
+            SFSafariSettings.openExtensionsSettings(forIdentifiers: [extensionBundleIdentifier]) { [weak self] error in
+                if error != nil {
+                    DispatchQueue.main.async {
+                        self?.openAppSettings()
+                    }
                 }
             }
-        } else {
-            updateStatus("このiOSではアプリ設定が開きます。画面の手順に沿ってSafariの機能拡張へ進んでください。")
-            openAppSettings()
+            return
         }
+        openAppSettings()
     }
 
     private func openAppSettings() {
-        guard let url = URL(string: UIApplication.openSettingsURLString) else {
-            updateStatus("設定画面を開けませんでした。", isError: true)
-            return
-        }
-
-        UIApplication.shared.open(url, options: [:]) { [weak self] success in
-            if !success {
-                self?.updateStatus("設定画面を開けませんでした。", isError: true)
-            }
-        }
+        guard let settingsURL = URL(string: UIApplication.openSettingsURLString) else { return }
+        UIApplication.shared.open(settingsURL)
     }
-
-    private func updateStatus(_ message: String, isError: Bool = false) {
-        setStatus(message, elementID: "action-status", isError: isError)
-    }
-
-    private func setPurchaseStatus(_ message: String, isError: Bool = false) {
-        setStatus(message, elementID: "purchase-status", isError: isError)
-    }
-
-    private func setStatus(_ message: String, elementID: String, isError: Bool) {
-        let encodedElementID = javaScriptStringLiteral(elementID)
-        let encodedMessage = javaScriptStringLiteral(message)
-        let script = """
-        (() => {
-            const element = document.getElementById(\(encodedElementID));
-            if (!element) return;
-            element.textContent = \(encodedMessage);
-            element.classList.toggle('error', \(isError ? "true" : "false"));
-        })();
-        """
-        webView.evaluateJavaScript(script)
-    }
-
-    private func javaScriptStringLiteral(_ value: String) -> String {
-        guard let data = try? JSONSerialization.data(withJSONObject: [value]),
-              let arrayLiteral = String(data: data, encoding: .utf8),
-              arrayLiteral.hasPrefix("["), arrayLiteral.hasSuffix("]") else {
-            return "\"\""
-        }
-        return String(arrayLiteral.dropFirst().dropLast())
-    }
-
 }

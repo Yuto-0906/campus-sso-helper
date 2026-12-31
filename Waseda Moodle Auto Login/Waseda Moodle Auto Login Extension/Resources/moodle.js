@@ -1,24 +1,28 @@
-(async function handleMoodleLogin() {
+(async function runMoodleAutoLogin() {
   "use strict";
 
-  const core = globalThis.WasedaMoodleAutoLoginCore;
-  const api = globalThis.browser;
-  if (!core || !api?.storage?.local) return;
+  const core = globalThis.CampusSsoCore;
+  if (!core || !globalThis.browser?.storage?.local) return;
 
-  let settings;
-  try { settings = await core.credentialRequest("status"); } catch (_) { return; }
-  const { enabled, userId, hasPassword, flowStartedAt } = settings;
-  if (!enabled || !userId || !hasPassword) return;
+  const path = location.pathname;
+  const prefs = await browser.storage.local.get(["enabled", core.LEGACY_CLEANUP_KEY, ...core.LEGACY_STORAGE_KEYS]);
 
-  const isLoginPage = location.pathname === "/login/index.php" || location.pathname === "/login/";
-  if (isLoginPage) {
-    if (core.isFlowActive(flowStartedAt)) return;
-    await api.storage.local.set({ [core.STORAGE_KEYS.flowStartedAt]: Date.now() });
-    location.replace(core.MOODLE_SAML_LOGIN_URL);
+  const hasLegacyLocal = core.LEGACY_STORAGE_KEYS.some((key) => prefs[key] !== undefined);
+  if (prefs[core.LEGACY_CLEANUP_KEY] !== true || hasLegacyLocal) {
+    core.requestLegacyCredentialPurge(browser);
+  }
+
+  if (path.startsWith("/my/")) {
+    await browser.storage.local.remove("flowStartedAt").catch(() => {});
     return;
   }
 
-  if (core.isFlowActive(flowStartedAt)) {
-    await api.storage.local.remove(core.STORAGE_KEYS.flowStartedAt);
-  }
+  if (path !== "/login/index.php" && path !== "/login/") return;
+  if (!core.isExtensionEnabled(prefs)) return;
+
+  const alreadyFailed = new URLSearchParams(location.search).has("errorcode");
+  if (alreadyFailed) return;
+
+  await browser.storage.local.set({ flowStartedAt: Date.now() });
+  location.replace(core.MOODLE_SAML_LOGIN_URL);
 })();

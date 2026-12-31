@@ -10,7 +10,7 @@
 <body>
   <header>
     <h1>WasePlus</h1>
-    <p>Safariで開くWaseda Moodleに自動ログインし、時間割もそのまま表示できるiPhone・iPad向けの拡張機能です。早稲田大学の公式アプリではありません。</p>
+    <p>Safariで開くWaseda Moodleのログイン画面をスキップし、履修科目の時間割をそのまま表示できるiPhone・iPad向けの拡張機能です。パスワードは保存せず、広告もありません。早稲田大学の公式アプリではありません。</p>
   </header>
 
   <main>
@@ -36,31 +36,25 @@
           </figure>
         </li>
         <li>
-          <p>Safariのアドレスバー横の拡張機能メニューからWasePlusを開き、大学のメールアドレスとMyWasedaのパスワードを保存します。</p>
-          <figure class="guide-shot">
-            <picture>
-              <source srcset="guide/step3-popup-dark.png" media="(prefers-color-scheme: dark)">
-              <img src="guide/step3-popup.png" alt="SafariのWasePlusポップアップでメールアドレスとパスワードを入力して保存する画面" width="786" height="736">
-            </picture>
-          </figure>
+          <p>SafariでWaseda Moodleを開きます。メールアドレスやパスワードの登録は不要です。認証が必要なときは、iPhone・iPad標準のパスワード自動入力（Face ID・Touch ID）でサインインしてください。</p>
         </li>
       </ol>
-      <p>設定が終わったら、SafariでWaseda Moodleのダッシュボードを開くだけで、シラバスから曜日・時限・教室を取得して時間割を表示します。自動取得できない科目は手動で配置できます。</p>
+      <p>サインイン後にWaseda Moodleのダッシュボードを開くと、シラバスから曜日・時限・教室を取得して時間割を表示します。自動取得できない科目は手動で配置できます。</p>
     </section>
 
     <section aria-labelledby="faq">
       <h2 id="faq">よくある質問</h2>
       <dl>
+        <dt>メールアドレスやパスワードを登録する必要がありますか</dt>
+        <dd>いいえ。WasePlusはメールアドレスもパスワードも保存しません。Moodleログイン画面のスキップ、早稲田アカウントの選択、サインイン維持の確認だけを補助し、認証はApple純正のパスワード自動入力（Face ID・Touch ID）に任せます。</dd>
         <dt>ログイン画面で止まります</dt>
-        <dd>Safariの機能拡張設定で、<code>wsdmoodle.waseda.jp</code> と <code>login.microsoftonline.com</code> がどちらも「許可」になっているか確認してください。</dd>
-        <dt>パスワードを変更しました</dt>
-        <dd>Safariの拡張機能メニューからWasePlusを開き、新しいパスワードを入力して保存し直してください。</dd>
-        <dt>多要素認証も自動で通りますか</dt>
-        <dd>いいえ。多要素認証や利用規約への同意、パスワード変更画面などは安全のため手動で進めてください。</dd>
-        <dt>保存したデータを消せますか</dt>
-        <dd>拡張機能メニューの「ログイン情報と時間割を削除」を押すと、キーチェーンのパスワードと時間割データをまとめて消せます。アプリを削除する前にも実行してください。</dd>
-        <dt>広告を非表示にできますか</dt>
-        <dd>アプリ本体の設定ガイド画面に広告が表示されます（Safariの画面には出ません）。アプリ内の買い切り課金を購入すると広告が非表示になります。機種変更したときは「購入を復元」から引き継げます。</dd>
+        <dd>Safariの機能拡張設定で、<code>wsdmoodle.waseda.jp</code> と <code>login.microsoftonline.com</code> がどちらも「許可」になっているか確認してください。早稲田アカウントが複数表示される画面やパスワード入力画面・多要素認証画面では、安全のため自動で止め、手動またはFace IDでの操作を待ちます。</dd>
+        <dt>以前のバージョンで保存したパスワードはどうなりますか</dt>
+        <dd>バージョン2.3.0以降へアップデートしたあと、機能拡張が起動したタイミングで端末内の旧データ（キーチェーン内のパスワードとローカルのメールアドレス）を自動で削除します。</dd>
+        <dt>時間割データを消せますか</dt>
+        <dd>Safariの拡張機能メニューからWasePlusを開き、「時間割データを削除」を押すと端末内の時間割データを削除できます。</dd>
+        <dt>広告や有料機能はありますか</dt>
+        <dd>広告はなく、すべての機能を無料のまま利用できます。アプリ本体には開発者を任意で応援できるチップ機能を用意しています。</dd>
       </dl>
     </section>
 

@@ -4,58 +4,46 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>WasePlus</title>
-    <link rel="stylesheet" href="popup.css?v=2.2.1" />
+    <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <main>
       <h1>WasePlus</h1>
 
-      <form id="settings-form">
+      <section class="group" aria-labelledby="login-heading">
+        <h2 id="login-heading" class="section-heading">ログイン補助</h2>
         <div class="list">
           <label class="row">
-            <span>自動ログイン</span>
-            <input id="enabled" type="checkbox" role="switch" />
+            <span>ログイン画面をスキップ</span>
+            <input id="enabled" type="checkbox" checked />
           </label>
         </div>
+        <p class="note">
+          Moodle のログイン画面を飛ばし，早稲田アカウントの選択とサインイン維持を補助します。パスワードとメールアドレスは保存しません。
+        </p>
+      </section>
 
-        <div class="group">
-          <div class="list">
-            <label class="row field">
-              <span>メールアドレス</span>
-              <input id="user-id" type="email" autocomplete="username" placeholder="大学のメールアドレス" aria-label="大学メールアドレス" required />
-            </label>
-            <label class="row field">
-              <span>パスワード</span>
-              <input id="password" type="password" autocomplete="current-password" placeholder="MyWasedaのパスワード" />
-            </label>
-          </div>
-          <p id="password-note" class="note"></p>
-        </div>
+      <button id="open-moodle" class="primary" type="button">Waseda Moodle を開く</button>
 
-        <button class="primary" type="submit">保存</button>
-      </form>
-
-      <p id="status" class="note" role="status" aria-live="polite"></p>
-
-      <div class="list">
-        <button id="open-moodle" class="row" type="button">Moodleを開く</button>
-      </div>
-
-      <div class="group">
+      <section class="group" aria-labelledby="data-heading">
+        <h2 id="data-heading" class="section-heading">データと案内</h2>
         <div class="list">
           <button id="clear-timetable" class="row danger" type="button">時間割データを削除</button>
-          <button id="clear-settings" class="row danger" type="button">ログイン情報と時間割を削除</button>
+          <a
+            class="row link"
+            href="https://yuto-0906.github.io/campus-sso-helper/privacy.html"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            プライバシーポリシー
+          </a>
         </div>
-        <p class="note">パスワードはこの端末のキーチェーンに保存され、Microsoftのログイン入力にのみ使います。ロック中は読み出せません。</p>
-      </div>
+        <p class="note">時間割データはこの端末の Safari だけに保存されます。</p>
+      </section>
 
-      <div class="group">
-        <div class="list">
-          <a class="row link" href="https://yuto-0906.github.io/campus-sso-helper/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>
-        </div>
-        <p class="note">早稲田大学・Microsoftとは関係のない非公式の拡張機能です。</p>
-      </div>
+      <p id="status" class="note" role="status" aria-live="polite"></p>
     </main>
+
     <script src="../core.js"></script>
     <script src="popup.js"></script>
   </body>

@@ -1,11 +1,43 @@
-// 描画確認用。Safari機能拡張のAPIを，保存済みの架空データで置き換える。
-{
-  const stored = { userId: 'sample@example.com', enabled: true, hasPassword: true };
-  const reply = async () => ({ ok: true, success: true, ...stored });
-  const area = { get: async () => stored, set: async () => {}, remove: async () => {} };
-  globalThis.browser = globalThis.chrome = {
-    storage: { local: area, sync: area, onChanged: { addListener() {} } },
-    runtime: { sendMessage: reply, sendNativeMessage: reply, onMessage: { addListener() {} } },
-    tabs: { create: async () => {}, query: async () => [] },
+(function stubBrowser() {
+  const store = {
+    enabled: true,
+    legacyCredentialsPurged: true,
   };
-}
+  globalThis.browser = {
+    storage: {
+      local: {
+        async get(keys) {
+          if (keys == null) return { ...store };
+          const list = Array.isArray(keys) ? keys : [keys];
+          const result = {};
+          for (const key of list) {
+            if (Object.prototype.hasOwnProperty.call(store, key)) result[key] = store[key];
+          }
+          return result;
+        },
+        async set(values) {
+          Object.assign(store, values);
+        },
+        async remove(keys) {
+          for (const key of Array.isArray(keys) ? keys : [keys]) {
+            delete store[key];
+          }
+        },
+      },
+    },
+    runtime: {
+      async sendMessage(message) {
+        if (message?.type === "campus-sso:purge-legacy-credentials") {
+          store.legacyCredentialsPurged = true;
+          return { ok: true, purged: true, removedLocal: false, removedKeychain: false };
+        }
+        return { ok: true };
+      },
+    },
+    tabs: {
+      async create() {
+        return {};
+      },
+    },
+  };
+})();

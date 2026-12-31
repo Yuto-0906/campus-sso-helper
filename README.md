@@ -1,31 +1,30 @@
 # WasePlus
 
-Waseda MoodleからMicrosoft SSOへのログインを補助し，Moodleのダッシュボードに時間割を表示するSafari Web Extensionである。早稲田大学およびMicrosoftの公式アプリではない。
+Waseda Moodleのログイン画面スキップを補助し，Moodleのダッシュボードに時間割を表示するSafari Web Extensionである。メールアドレスやパスワードは保存せず，広告も表示しない。早稲田大学およびMicrosoftの公式アプリではない。
 
-## 資格情報の取扱い
+## プライバシーとセキュリティ設計
 
-- パスワードはiOSのKeychainへ保存し，端末のロック解除中だけ読み出す。メールアドレスと設定はSafari機能拡張のローカルストレージへ保存する。
-- 保存した資格情報はMicrosoftのログイン画面への自動入力だけに使用する。
-- 保存データを開発者のサーバーへ送信しない。
-- 時間割データはSafari機能拡張のローカルストレージに保存する。
-- アクセス対象は`wsdmoodle.waseda.jp`，`login.microsoftonline.com`，シラバスを取得する`www.wsl.waseda.jp`である。
-- 端末を第三者と共用する場合は使用せず，利用後に設定画面の「資格情報を削除」を実行する。
+- **メールアドレス・パスワードは一切保存しない**。認証入力はApple純正のパスワード自動入力（Face ID・Touch ID・iCloudキーチェーン）または手動操作に委ねる。
+- 旧バージョン（2.3.0未満）で端末内のローカルストレージやiOS Keychainに保存されていた資格情報は，起動時に自動で削除する（ネイティブ側は読み出し・保存APIを廃止し，削除専用）。
+- 端末内のデータを開発者のサーバーへ送信しない。広告SDKや行動分析SDKも組み込んでいない。
+- 端末内に保存するのは，ログイン補助のオン・オフ設定，フロー判定用の一時時刻，時間割データ，および旧データ削除完了フラグのみである。
+- アクセス対象は`wsdmoodle.waseda.jp`，`login.microsoftonline.com`，シラバスを取得する`www.wsl.waseda.jp`の3サイトである。
 
-## 広告とアプリ内課金
+## 開発者応援チップ（アプリ内課金）
 
-- 広告は包含アプリの設定ガイド画面にだけ表示し，Safari機能拡張のページ内には表示しない。
-- 画面下部のバナー広告は320×50ptの固定サイズとする。
-- 全画面広告は，起動3回目以降かつ前回の表示から48時間以上経過し，同じ起動でまだ表示していない場合に限り，ページ遷移の完了時に表示する。
-- 買い切りの非消耗型アプリ内課金（プロダクトID：`jp.yuto.campusssohelper.removeads`）を購入すると，バナー広告と全画面広告を表示しない。購入の復元にも対応する。
-- 広告配信にはGoogle AdMob，同意管理にはGoogle User Messaging Platform（UMP）を使用する。AdMobのアプリIDと広告ユニットIDが未設定の間は広告SDKを初期化しない。
-- 設定とリリースの手順は[広告とアプリ内課金の設定](guides/ADMOB_AND_PURCHASE_SETUP.md)を参照する。
+- 広告は表示せず，すべての機能を無料で提供する。
+- 本体アプリ（`Waseda Moodle Auto Login`）に，StoreKit 2の消耗型アプリ内課金による任意の応援チップを3段階用意している。
+  - `jp.yuto.campusssohelper.tip.small`（¥160相当）
+  - `jp.yuto.campusssohelper.tip.medium`（¥300相当）
+  - `jp.yuto.campusssohelper.tip.large`（¥500相当）
+- 設定とリリースの手順は[アプリ内課金（応援チップ）の設定](guides/ADMOB_AND_PURCHASE_SETUP.md)を参照する。
 
 ## 動作
 
-1. Waseda Moodleのログイン画面からMicrosoft SSOへ移動する。
-2. 保存したメールアドレスに一致するアカウントを選択するか，メールアドレスを入力する。
-3. Microsoftのパスワード画面へ保存したパスワードを入力し，サインインする。
-4. 多要素認証などが必要な場合は利用者が完了する。
+1. Waseda Moodleのログイン画面（`/login/index.php`）からMicrosoft SSOへ自動で移動する。
+2. Microsoftのアカウント選択画面に`@waseda.jp`または`@*.waseda.jp`のアカウントが1件だけ表示されている場合，そのアカウントを自動で選択する。
+3. メールアドレスやパスワード入力，多要素認証の画面では介入せず，利用者のFace ID／Touch IDまたは手動入力に委ねる。
+4. 「サインインの状態を維持しますか？」画面では「はい」を自動で選択する。
 5. ログイン後にSafariでMoodleのダッシュボードを開くと，履修科目とシラバスを取得して時間割を表示する。
 
 ## 時間割
@@ -47,7 +46,7 @@ Waseda MoodleからMicrosoft SSOへのログインを補助し，Moodleのダッ
 - `guides/`：開発・導入・リリースの手順書。
   - [MacからiPadへの導入手順](guides/Waseda-Moodle-Safari-Mac導入手順.md)
   - [App Storeリリース手順](guides/APP_STORE_RELEASE手順.md)
-  - [広告とアプリ内課金の設定](guides/ADMOB_AND_PURCHASE_SETUP.md)
+  - [アプリ内課金（応援チップ）の設定](guides/ADMOB_AND_PURCHASE_SETUP.md)
 - [AppStoreAssets/](AppStoreAssets/README.md)：ストア掲載素材，リリース記録，旧素材の保管先。
 - `docs/`：GitHub Pagesで公開するサポートサイト。開発用の手順書は`guides/`に置く。
 - [PRIVACY.md](PRIVACY.md)：プライバシーポリシー。
@@ -59,4 +58,4 @@ Waseda MoodleからMicrosoft SSOへのログインを補助し，Moodleのダッ
 
 ## バージョン
 
-公開準備中のバージョンは`2.2.0`である。公開中の2.1.0に対し，広告と広告非表示の買い切り課金を追加する。
+現在の開発中バージョンは`2.3.0`である。メールアドレス・パスワードの保存を完全に廃止し，Google AdMob広告を撤廃して「データ未収集・広告なし」の構成へ刷新し，任意の応援チップを追加する。

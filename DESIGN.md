@@ -35,7 +35,7 @@
 | https://developer.apple.com/design/human-interface-guidelines/text-fields | e1b906 | ポップアップや編集画面の入力欄は，プレースホルダーだけに頼らず独立した見出しラベルを上段に置き，320px幅でも長いメールアドレスが途切れない十分な幅を確保する |
 | https://developer.apple.com/design/human-interface-guidelines/toggles | 241ae2 | iOS/iPadOSのリスト行のオン／オフ切替にはチェックボックスではなくスイッチを使い，ポップアップと時間割編集モーダルで同じ見た目・操作に統一する |
 | https://developer.apple.com/design/human-interface-guidelines/color | 91b860 | 同じ色を異なる役割に使わない。グループ化した背景と面，区切り線で階層を示し，選択状態やスイッチは色だけでなく形でも区別する |
-| https://developer.apple.com/design/human-interface-guidelines/dark-mode | 2c3c67 | 本体アプリとポップアップはライト・ダーク両対応とし，文字と操作要素のコントラストを保つ。下部の広告枠も地の色に合わせ，セパレーターで本文と区切る |
+| https://developer.apple.com/design/human-interface-guidelines/dark-mode | 2c3c67 | 本体アプリとポップアップはライト・ダーク両対応とし，文字と操作要素のコントラストを保つ |
 | https://m3.material.io/foundations/layout/grids-spacing/spacing | 2b557a | 同じ関係には同じ間隔を使う。行の先頭の番号をそろえる。操作は，影響する内容の近くに置く |
 | https://m3.material.io/foundations/layout/breakpoints/overview | f095a2 | 600と840の区切りを使う。600未満と600〜839は1つの領域にする。840以上で推奨される2つの領域は，並べる内容がないため採用しない |
 | https://carbondesignsystem.com/building-blocks/foundations/spacing/overview | b0478a | 間隔は親が決める。一部は密でも，画面全体は混ませない。数値はFluent 2に統一するため使わない |

@@ -20,18 +20,20 @@
 
 ## Promotional Text
 
-Waseda Moodleへのログインを自動化し、履修科目の時間割をSafariに表示する拡張機能です。シラバスから曜日・時限・教室も取り込みます。
+SafariのWaseda Moodleでログイン画面をスキップし、時間割をそのまま表示できる拡張機能です。パスワード非保存・広告なしで安心。
 
 ## Description
 
-いつものWaseda Moodleを、もう少し使いやすく。WasePlus（ワセプラス）は、ログインの手間を減らし、履修科目の時間割をMoodle上に表示するiPhone・iPad向けの非公式Safari機能拡張です。
+いつものWaseda Moodleを、もう少し使いやすく。WasePlus（ワセプラス）は、ログイン時の面倒な画面遷移を減らし、履修科目の時間割をMoodle上に表示するiPhone・iPad向けの非公式Safari機能拡張です。
+
+メールアドレスやパスワードの登録は一切不要。広告もなく、すべての機能を無料で使えます。
 
 主な機能
 
 ・Waseda Moodleのログイン画面からMicrosoftサインインへ自動で移動
-・登録した大学メールアドレスとパスワードを自動入力
-・サインイン後にWaseda Moodleへ自動で戻る
-・多要素認証や追加確認が出たときは自動で止まる
+・アカウント選択画面で早稲田アカウントを自動選択
+・「サインインの状態を維持しますか？」を自動でスキップ
+・パスワード入力や多要素認証はiPhone・iPad標準のFace ID・Touch IDにお任せ
 ・履修科目とシラバスを読み込み、曜日・時限・教室入りの時間割を表示
 ・学期の切り替え、曜日・時限の手動修正、科目ごとのメモ・色分け、予定の追加
 
@@ -42,9 +44,13 @@ Better Waseda Moodleについて
 時間割の科目取得やシラバス検索の仕組みは、mkihr-ojisan氏のBetter Waseda Moodle（MIT License）を参考にiOS向けに実装しています。アプリ内の「オープンソースライセンス」に作者名、参照先、ライセンス全文を掲載しています。
 参照先：https://github.com/mkihr-ojisan/better-waseda-moodle
 
-プライバシー
+プライバシーと安全性
 
-パスワードはiOSのキーチェーンに保存し、端末のロック解除中にMicrosoftのサインイン画面へ入力するときだけ使います。メールアドレスや時間割データは端末内のSafari拡張領域に保存し、開発者のサーバーには送りません。履修科目の検索には早稲田大学のWebシラバスを利用します。アプリ本体の画面にはGoogle AdMobの広告が表示されますが、買い切りのアプリ内課金で非表示にできます。App Tracking Transparencyによる追跡許可は求めず、IDFAを使ったトラッキングや行動分析SDKも使っていません。詳しくはプライバシーポリシーをご覧ください。
+WasePlusはメールアドレスもパスワードも一切保存しません。認証情報はApple純正の「パスワード」（Face ID・Touch ID・iCloudキーチェーン）に委ね、WasePlusが読み取ることはありません。時間割データは端末内のSafari拡張領域だけに保存し、開発者のサーバーへは送信しません。広告SDKや行動分析SDKも使っていません。詳しくはプライバシーポリシーをご覧ください。
+
+開発者の応援について
+
+すべての機能は無料のまま利用できます。アプリ本体から任意の応援チップで開発を支援いただけます。
 
 ご注意
 
@@ -52,57 +58,52 @@ Better Waseda Moodleについて
 
 ## Keywords
 
-SSO,Safari,機能拡張,ログイン,大学,学生,時間割,シラバス,学習支援,自動入力,Microsoft
+SSO,Safari,機能拡張,ログイン,大学,学生,時間割,シラバス,学習支援,ワセプラス,iPad,Microsoft
 
-## What's New 2.2.1
+## What's New 2.3.0
 
-- 初期設定の手順に、iPhoneの実際の設定画面を使ったスクリーンショットを追加しました。
-- アプリ本体、Safariポップアップ、時間割編集画面のレイアウトと説明文を見直しました。
-- 時間割のサンプル画面を削除し、設定画面をすっきりさせました。
-- バナー広告の背景色と再取得時の動作を改善しました。
+- パスワード・メールアドレスの保存機能を廃止し、初期設定なし・完全非保存の設計に刷新しました。パスワード入力はiPhone・iPad標準のFace ID・Touch IDに任せ、ログイン画面のスキップ・アカウント選択・サインイン維持のみを補助します。
+- 以前のバージョンで保存されていたメールアドレスやキーチェーン内のパスワードは、起動時に自動で削除します。
+- アプリ内の広告をすべて撤廃しました。すべての機能を広告なし・無料で利用できます。
+- 開発者を任意で応援できるチップ機能を追加しました。
 
 ## Review Notes
 
-WasePlus is an unofficial Safari Web Extension that assists a user-controlled sign-in flow from Waseda Moodle to Microsoft SSO.
+WasePlus is an unofficial Safari Web Extension that assists navigation during sign-in to Waseda Moodle and displays a course timetable on the Moodle dashboard.
 
-Important security details:
+Important privacy and security details:
 - The extension requests access to `wsdmoodle.waseda.jp`, `login.microsoftonline.com`, and `www.wsl.waseda.jp/syllabus/*`.
 - The syllabus host is used to look up course codes and titles and retrieve timetable details after sign-in.
-- Passwords are stored in the iOS Keychain using kSecAttrAccessibleWhenUnlockedThisDeviceOnly. The email address and timetable preferences remain in local extension storage. Credentials are never sent to the developer.
-- The password is inserted only into the Microsoft-hosted password field during a user-initiated login flow.
-- MFA, consent, password-change, and other additional-verification screens are never bypassed.
-- The containing app displays ads from Google AdMob (banner ads in a fixed 320x50 size at the bottom of the screen, and occasionally an interstitial ad after a page transition). Ads are not shown inside the Safari web extension. The interstitial frequency is limited by launch count, elapsed time, and a per-session cap.
-- The containing app offers a one-time, non-consumable in-app purchase ("Remove Ads", product ID: `jp.yuto.campusssohelper.removeads`) that hides all ads. A "Restore Purchases" button is available. The purchase can be tested in the App Store sandbox.
-- Google AdMob and the Google User Messaging Platform (UMP) SDK are used for advertising and consent management. The app does not request App Tracking Transparency permission and does not use the advertising identifier (IDFA) for tracking. Purchases are processed by Apple; the developer does not receive payment information.
-- The app's privacy policy explains advertising, consent, and the in-app purchase.
+- WasePlus does NOT collect, store, read, or autofill email addresses or passwords. Users authenticate using iOS/iPadOS native Password AutoFill (Face ID / Touch ID / iCloud Keychain) or manual entry.
+- The extension only redirects from the Moodle login page to the Microsoft SSO endpoint, selects a single `@waseda.jp` / `@*.waseda.jp` tile on the Microsoft account picker when uniquely present, and clicks "Yes" on the "Stay signed in?" prompt. Email/password fields, MFA, consent, and password-change screens are never touched or bypassed.
+- For users updating from earlier versions (< 2.3.0), any legacy credentials stored in extension local storage or iOS Keychain are automatically purged on launch. Keychain read and write APIs have been completely removed.
+- All advertising SDKs (Google Mobile Ads / UMP) have been completely removed. No third-party analytics, tracking, or advertising SDKs are included, and no user data is collected.
+- The containing app offers optional consumable tip jar in-app purchases ("Support the Developer": `jp.yuto.campusssohelper.tip.small`, `jp.yuto.campusssohelper.tip.medium`, `jp.yuto.campusssohelper.tip.large`) via StoreKit 2. All features of the app remain completely free regardless of whether a tip is purchased. Purchases can be tested in the App Store sandbox.
 
-The live flow requires an active account issued by Waseda University. Such credentials cannot be shared with App Review. The containing app includes step-by-step screenshots showing how to enable the Safari extension and save credentials. Please contact the developer through App Store Connect if additional review material is required.
+The live Moodle flow requires an active account issued by Waseda University, which cannot be shared with App Review. The containing app includes step-by-step setup screenshots showing how to enable the Safari extension, along with the optional tip options and privacy documentation. Please contact the developer through App Store Connect if additional review material is required.
 
 This app is not affiliated with or endorsed by Waseda University, Moodle Pty Ltd, or Microsoft.
 
-Changes from version 2.2.0:
-- Added step-by-step setup screenshots in the containing app.
-- Removed the in-app timetable sample page to keep the containing app focused on setup and settings.
-- Improved the layout and typography of the containing app, extension popup, and timetable editor (stacked form fields for narrow screens, consistent iOS toggle switches, and refined copy).
-- Improved banner ad background matching, separator styling, and retry/foreground recovery when an ad fails to load.
+Changes in version 2.3.0:
+- Removed all email and password storage/autofill. Authentication is now fully delegated to Apple native AutoFill / Face ID; the extension only assists login screen skipping, single Waseda account selection, and the KMSI prompt.
+- Added automatic cleanup of legacy credentials stored by previous versions.
+- Removed Google AdMob / UMP SDKs and all ads. App privacy is restored to "Data Not Collected".
+- Replaced the "Remove Ads" purchase with optional 3-tier consumable tip jar in-app purchases via StoreKit 2.
 
 ## App Privacy
 
-App Store Connectの「アプリのプライバシー」では，次の内容で回答する。AdMobの設定や配信地域によって申告内容が変わる可能性があるため，提出前にGoogleの最新の開示ガイドを確認する。
+App Store Connectの「アプリのプライバシー」では，次の内容で回答する。
 
-- 広告の有無: あり（Google AdMob。広告を表示するのはアプリ本体の設定ガイド画面のみ）
-- トラッキング: App Store Connectの質問には，Googleのデータ開示ガイドとAdMobの設定を確認して回答する。本アプリはApp Tracking Transparencyを実装せず，IDFAによるトラッキングを行わない。
-- 広告配信事業者によるデータ収集: 広告の配信・測定・不正防止のため，端末の識別子，使用状況データ，診断情報などがGoogleによって取得される場合がある。App Storeの定義に従い，「サードパーティ広告」を目的とするデータ収集として申告する。具体的な項目はGoogleの「App Storeのプライバシーデータ開示ガイド」に従う。
-- アプリ内課金: 買い切りの非消耗型課金（プロダクトID：`jp.yuto.campusssohelper.removeads`）。支払い情報はAppleが処理し，開発者は取得しない。
+- データ収集の有無: **いいえ、このAppからはデータを収集しません（Data Not Collected）**
+- 広告・トラッキング: なし（広告SDK・分析SDK・トラッキングSDKを一切含まない）
+- アプリ内課金: 任意の消耗型応援チップ3段階（`jp.yuto.campusssohelper.tip.small` / `medium` / `large`）。支払い情報はAppleが処理し，開発者は取得しない。
 
 端末上でのみ処理され，開発者が取得しないデータ:
 
-- 大学メールアドレス
-- パスワード
-- 自動ログインの設定
+- ログイン補助のオン・オフ設定
 - ログイン処理中であることを示す一時的な時刻情報
 - Moodleの利用者IDと科目IDに対応する時間割，メモ，シラバスキー
-- 全画面広告の表示頻度を判定するための起動回数と最終表示日時
+- 旧バージョン資格情報の削除完了フラグ
 
 ## Export Compliance
 

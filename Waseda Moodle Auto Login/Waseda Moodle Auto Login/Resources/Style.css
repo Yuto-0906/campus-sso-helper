@@ -265,7 +265,7 @@ a.row:active {
     color: var(--color-text-muted);
 }
 
-#purchase-section[data-busy="true"] a {
+#support-section[data-busy="true"] a {
     pointer-events: none;
     opacity: 0.5;
 }

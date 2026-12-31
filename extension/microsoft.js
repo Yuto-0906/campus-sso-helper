@@ -1,112 +1,109 @@
-(async function handleMicrosoftLogin() {
+(async function runMicrosoftLoginHelper() {
   "use strict";
 
-  const core = globalThis.WasedaMoodleAutoLoginCore;
-  const api = globalThis.browser;
-  if (!core || !api?.storage?.local) return;
+  const core = globalThis.CampusSsoCore;
+  if (!core || !globalThis.browser?.storage?.local) return;
+  if (location.hostname !== "login.microsoftonline.com") return;
 
-  const settings = await api.storage.local.get([
-    core.STORAGE_KEYS.enabled,
-    core.STORAGE_KEYS.userId,
-    core.STORAGE_KEYS.flowStartedAt,
-  ]);
+  const SESSION_FLOW_KEY = "campusSsoWasedaFlow";
+  const prefs = await browser.storage.local.get(["enabled", "flowStartedAt"]);
+  if (!core.isExtensionEnabled(prefs)) return;
 
-  if (!settings.enabled || !settings.userId) return;
-  if (!core.isFlowActive(settings.flowStartedAt)) {
-    await api.storage.local.remove(core.STORAGE_KEYS.flowStartedAt);
+  let flowValid = false;
+  try {
+    const existing = Number(sessionStorage.getItem(SESSION_FLOW_KEY) || "0");
+    if (core.isFlowActive(existing)) {
+      flowValid = true;
+    } else if (core.isWasedaSamlUrl(location.href) && core.isFlowActive(prefs.flowStartedAt)) {
+      sessionStorage.setItem(SESSION_FLOW_KEY, String(prefs.flowStartedAt));
+      flowValid = true;
+    }
+  } catch {
+    flowValid = core.isWasedaSamlUrl(location.href) && core.isFlowActive(prefs.flowStartedAt);
+  }
+  if (!flowValid) {
+    if (!core.isFlowActive(prefs.flowStartedAt)) {
+      await browser.storage.local.remove("flowStartedAt").catch(() => {});
+    }
     return;
   }
 
-  const tabFlowKey = "wasedaMoodleAutoLoginStartedAt";
-  if (core.isWasedaSamlUrl(location.href)) {
-    sessionStorage.setItem(tabFlowKey, String(settings.flowStartedAt));
-  }
-  if (!core.isFlowActive(sessionStorage.getItem(tabFlowKey))) return;
-  try {
-    const secret = await core.credentialRequest("login");
-    if (!secret.password) return;
-    settings.password = secret.password;
-  } catch (_) { return; }
-
   const handledSteps = new Set();
+  let stopped = false;
+  let observer = null;
+  let timer = null;
 
-  function setInputValue(input, value) {
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-    if (setter) setter.call(input, value);
-    else input.value = value;
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    input.dispatchEvent(new Event("change", { bubbles: true }));
+  function finishFlow() {
+    stopped = true;
+    observer?.disconnect();
+    if (timer) clearInterval(timer);
+    try {
+      sessionStorage.removeItem(SESSION_FLOW_KEY);
+    } catch {
+      // Ignore storage access restrictions.
+    }
+    browser.storage.local.remove("flowStartedAt").catch(() => {});
+  }
+
+  function hasExpired() {
+    try {
+      const startedAt = Number(sessionStorage.getItem(SESSION_FLOW_KEY) || prefs.flowStartedAt || "0");
+      return !core.isFlowActive(startedAt);
+    } catch {
+      return !core.isFlowActive(prefs.flowStartedAt);
+    }
   }
 
   function isDisabled(element) {
     return (element instanceof HTMLButtonElement || element instanceof HTMLInputElement) && element.disabled;
   }
 
-  function scheduleClick(step, element, prepare) {
-    if (!element || handledSteps.has(step) || isDisabled(element)) return;
-    handledSteps.add(step);
-    prepare?.();
+  function scheduleClick(stepKey, element, onBeforeClick) {
+    if (!element || handledSteps.has(stepKey) || isDisabled(element)) return;
+    handledSteps.add(stepKey);
     window.setTimeout(() => {
-      if (document.contains(element) && !isDisabled(element)) {
+      if (document.contains(element) && core.isElementVisible(element) && !isDisabled(element)) {
+        onBeforeClick?.();
         element.click();
       } else {
-        handledSteps.delete(step);
+        handledSteps.delete(stepKey);
       }
     }, 150);
   }
 
-  function readPageState() {
-    const accountTile = Array.from(document.querySelectorAll('[role="button"][data-test-id]')).find(
-      (element) => element.getAttribute("data-test-id") === settings.userId,
-    );
-    return {
-      accountTile,
-      otherAccountTile: document.getElementById("otherTile"),
-      passwordInput: document.querySelector('input[name="passwd"]'),
-      loginInput: document.querySelector('input[name="login"]'),
-      emailInput: document.querySelector('input[name="loginfmt"]'),
-      submitButton: document.getElementById("idSIButton9"),
-      kmsiForm: document.querySelector('form[action*="/kmsi"]'),
-      kmsiBackButton: document.getElementById("idBtn_Back"),
-    };
-  }
-
-  function proceed() {
-    const state = readPageState();
-    const step = core.classifyMicrosoftPage(state);
-
-    if (step === "account") {
-      scheduleClick(step, state.accountTile);
+  function step() {
+    if (stopped) return;
+    if (hasExpired()) {
+      finishFlow();
       return;
     }
 
-    if (step === "password") {
-      scheduleClick(step, state.submitButton, () => {
-        if (state.loginInput) setInputValue(state.loginInput, settings.userId);
-        if (state.emailInput) setInputValue(state.emailInput, settings.userId);
-        setInputValue(state.passwordInput, settings.password);
-      });
+    const page = core.classifyMicrosoftPage(document);
+    if (page === "accountPicker") {
+      const nodes = Array.from(
+        document.querySelectorAll('[role="button"][data-test-id], #tilesHolder [data-test-id]')
+      ).filter((node) => core.isElementVisible(node));
+      const candidates = nodes.map((element) => ({
+        email: element.getAttribute("data-test-id") || "",
+        element,
+      }));
+      const single = core.findSingleWasedaAccount(candidates);
+      if (single?.element) {
+        scheduleClick("accountPicker", single.element);
+      }
       return;
     }
 
-    if (step === "email") {
-      scheduleClick(step, state.submitButton, () => setInputValue(state.emailInput, settings.userId));
-      return;
-    }
-
-    if (step === "otherAccount") {
-      scheduleClick(step, state.otherAccountTile);
-      return;
-    }
-
-    if (step === "kmsi") {
-      api.storage.local.remove(core.STORAGE_KEYS.flowStartedAt);
-      sessionStorage.removeItem(tabFlowKey);
-      scheduleClick(step, state.kmsiBackButton);
+    if (page === "kmsi") {
+      const yesButton = document.querySelector("#idSIButton9");
+      if (yesButton && core.isElementVisible(yesButton) && !isDisabled(yesButton)) {
+        scheduleClick("kmsi", yesButton, () => finishFlow());
+      }
     }
   }
 
-  const observer = new MutationObserver(proceed);
-  observer.observe(document, { attributes: true, childList: true, subtree: true });
-  proceed();
+  observer = new MutationObserver(() => step());
+  observer.observe(document, { childList: true, subtree: true, attributes: true });
+  timer = setInterval(step, 400);
+  step();
 })();
