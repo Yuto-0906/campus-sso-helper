@@ -9,7 +9,7 @@ private final class MockKeychainStore: KeychainStore {
         self.exists = exists
     }
 
-    func delete(query: [String: Any]) -> OSStatus {
+    func delete(query: CFDictionary) -> OSStatus {
         deleteCallCount += 1
         if exists {
             exists = false
@@ -24,9 +24,11 @@ struct CredentialStoreTests {
     static func main() throws {
         // 1. Mock verification (delete-only behavior)
         let mock = MockKeychainStore(exists: true)
-        let mockStore = CredentialStore(service: "jp.yuto.campusssohelper.tests.mock", keychain: mock)
-        precondition(try mockStore.purgeLegacyPassword() == true)
-        precondition(try mockStore.purgeLegacyPassword() == false)
+        let mockStore = CredentialStore(store: mock, service: "jp.yuto.campusssohelper.tests.mock")
+        let firstMockRemoved = try mockStore.purgeLegacyPassword()
+        let secondMockRemoved = try mockStore.purgeLegacyPassword()
+        precondition(firstMockRemoved == true)
+        precondition(secondMockRemoved == false)
         precondition(mock.deleteCallCount == 2)
 
         // 2. Real Keychain cleanup verification for legacy 2.2.x item
@@ -43,8 +45,10 @@ struct CredentialStoreTests {
         precondition(addStatus == errSecSuccess)
 
         let store = CredentialStore(service: service, account: account)
-        precondition(try store.purgeLegacyPassword() == true)
-        precondition(try store.purgeLegacyPassword() == false)
+        let firstRemoved = try store.purgeLegacyPassword()
+        let secondRemoved = try store.purgeLegacyPassword()
+        precondition(firstRemoved == true)
+        precondition(secondRemoved == false)
 
         let checkStatus = SecItemCopyMatching([
             kSecClass as String: kSecClassGenericPassword,
