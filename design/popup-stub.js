@@ -1,8 +1,9 @@
 (function stubBrowser() {
   const store = {
     enabled: true,
-    legacyCredentialsPurged: true,
+    userId: "",
   };
+  let hasPassword = false;
   globalThis.browser = {
     storage: {
       local: {
@@ -27,9 +28,22 @@
     },
     runtime: {
       async sendMessage(message) {
-        if (message?.type === "campus-sso:purge-legacy-credentials") {
-          store.legacyCredentialsPurged = true;
-          return { ok: true, purged: true, removedLocal: false, removedKeychain: false };
+        if (message?.type === "campus-sso:credentials") {
+          if (message.action === "status") {
+            return { ok: true, hasPassword, userId: store.userId, enabled: store.enabled };
+          }
+          if (message.action === "save") {
+            store.enabled = Boolean(message.enabled);
+            store.userId = (message.userId || "").trim();
+            if (message.password) hasPassword = true;
+            if (!store.userId && !message.password) hasPassword = false;
+            return { ok: true, hasPassword, userId: store.userId, enabled: store.enabled };
+          }
+          if (message.action === "clear") {
+            store.userId = "";
+            hasPassword = false;
+            return { ok: true, hasPassword: false, userId: "" };
+          }
         }
         return { ok: true };
       },

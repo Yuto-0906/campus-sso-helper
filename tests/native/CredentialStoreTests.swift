@@ -1,62 +1,40 @@
 import Foundation
 import Security
 
-private final class MockKeychainStore: KeychainStore {
-    var exists: Bool
-    var deleteCallCount = 0
-
-    init(exists: Bool) {
-        self.exists = exists
-    }
-
-    func delete(query: CFDictionary) -> OSStatus {
-        deleteCallCount += 1
-        if exists {
-            exists = false
-            return errSecSuccess
-        }
-        return errSecItemNotFound
-    }
-}
-
 @main
 struct CredentialStoreTests {
     static func main() throws {
-        // 1. Mock verification (delete-only behavior)
-        let mock = MockKeychainStore(exists: true)
-        let mockStore = CredentialStore(store: mock, service: "jp.yuto.campusssohelper.tests.mock")
-        let firstMockRemoved = try mockStore.purgeLegacyPassword()
-        let secondMockRemoved = try mockStore.purgeLegacyPassword()
-        precondition(firstMockRemoved == true)
-        precondition(secondMockRemoved == false)
-        precondition(mock.deleteCallCount == 2)
-
-        // 2. Real Keychain cleanup verification for legacy 2.2.x item
+        func expect(_ actual: String?, _ expected: String?) { precondition(actual == expected) }
         let service = "jp.yuto.campusssohelper.tests.\(UUID().uuidString)"
-        let account = "microsoft-password"
-        let seedQuery: [String: Any] = [
+        let store = CredentialStore(service: service)
+        defer { try? store.remove() }
+        expect(try store.load(), nil)
+        try store.save("fixture-one")
+        expect(try store.load(), "fixture-one")
+        try store.save("fixture-skip", overwrite: false)
+        expect(try store.load(), "fixture-one")
+        try store.save("fixture-two")
+        expect(try store.load(), "fixture-two")
+        var result: CFTypeRef?
+        let status = SecItemCopyMatching([
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-            kSecValueData as String: Data("legacy-fixture".utf8)
-        ]
-        SecItemDelete(seedQuery as CFDictionary)
-        let addStatus = SecItemAdd(seedQuery as CFDictionary, nil)
-        precondition(addStatus == errSecSuccess)
-
-        let store = CredentialStore(service: service, account: account)
-        let firstRemoved = try store.purgeLegacyPassword()
-        let secondRemoved = try store.purgeLegacyPassword()
-        precondition(firstRemoved == true)
-        precondition(secondRemoved == false)
-
-        let checkStatus = SecItemCopyMatching([
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account
-        ] as CFDictionary, nil)
-        precondition(checkStatus == errSecItemNotFound)
-
-        print("PASS: legacy Keychain purge only (no read/write API)")
+            kSecReturnAttributes as String: true
+        ] as CFDictionary, &result)
+        assert(status == errSecSuccess)
+        // macOS command-line tests use the legacy login keychain, which does not
+        // expose iOS accessibility attributes. iOS uses the data-protection store.
+        #if os(iOS)
+        let attributes = result as! [String: Any]
+        assert(attributes[kSecAttrAccessible as String] as? String == kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String)
+        #endif
+        do {
+            try store.save("")
+            assertionFailure("Empty password must be rejected")
+        } catch CredentialStore.StoreError.invalidPassword { }
+        try store.remove()
+        expect(try store.load(), nil)
+        try store.remove()
+        print("PASS: native Keychain create, read, update, delete")
     }
 }

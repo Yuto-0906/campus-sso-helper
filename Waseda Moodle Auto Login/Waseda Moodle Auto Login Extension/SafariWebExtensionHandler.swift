@@ -14,7 +14,7 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             return
         }
         if message["type"] as? String == "campus-sso:credentials-native" {
-            handleLegacyCredentialPurge(message, context: context)
+            handleCredentials(message, context: context)
             return
         }
         guard message["type"] as? String == "campus-sso:syllabus-native",
@@ -75,18 +75,30 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         task.resume()
     }
 
-    private func handleLegacyCredentialPurge(_ message: [String: Any], context: NSExtensionContext) {
+    private func handleCredentials(_ message: [String: Any], context: NSExtensionContext) {
         let store = CredentialStore()
         do {
             switch message["action"] as? String {
-            case "purge", "remove":
-                let removed = try store.purgeLegacyPassword()
-                complete(context, ["ok": true, "purged": true, "removed": removed])
+            case "status":
+                complete(context, ["ok": true, "hasPassword": try store.load() != nil])
+            case "get":
+                complete(context, ["ok": true, "password": try store.load() ?? ""])
+            case "set":
+                guard let password = message["password"] as? String else {
+                    complete(context, ["ok": false, "error": "パスワードが正しくありません。"])
+                    return
+                }
+                try store.save(password, overwrite: true)
+                complete(context, ["ok": true, "hasPassword": true])
+            case "remove":
+                try store.remove()
+                complete(context, ["ok": true, "hasPassword": false])
             default:
-                complete(context, ["ok": false, "error": "このバージョンでは資格情報の保存と読み出しを廃止しました。"])
+                complete(context, ["ok": false, "error": "許可されていない資格情報の操作です。"])
             }
         } catch {
-            complete(context, ["ok": false, "error": "旧バージョンの保存データ削除に失敗しました。"])
+            // Do not expose Keychain contents or request fields in diagnostics.
+            complete(context, ["ok": false, "error": "Keychainを利用できません。端末のロックを解除して再度お試しください。"])
         }
     }
 

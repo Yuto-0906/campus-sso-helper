@@ -10,7 +10,7 @@
     <main>
         <header>
             <h1>WasePlus</h1>
-            <p>Waseda Moodle のログイン操作を短くし，ダッシュボードに時間割を表示する Safari 機能拡張です。パスワードやメールアドレスは一切保存しません。</p>
+            <p>Waseda Moodle のログイン補助と時間割表示を行う Safari 機能拡張です。広告はなく，すべての機能を無料で使えます。</p>
         </header>
 
         <div class="lead-action">
@@ -34,7 +34,7 @@
                 </li>
                 <li>
                     <p class="step-title">アクセス許可を「許可」にする</p>
-                    <p>login.microsoftonline.com，wsdmoodle.waseda.jp，wsl.waseda.jp の 3 つをすべて「許可」にします。初期設定はこれだけで完了です。</p>
+                    <p>login.microsoftonline.com，wsdmoodle.waseda.jp，wsl.waseda.jp の 3 つをすべて「許可」にします。ここまででログイン画面スキップと時間割表示が動作します。</p>
                     <figure class="step-shot">
                         <picture>
                             <source srcset="../guide/step2-permissions-dark.png" media="(prefers-color-scheme: dark)">
@@ -43,11 +43,11 @@
                     </figure>
                 </li>
                 <li>
-                    <p class="step-title">Moodle を開く</p>
-                    <p>Safari で Moodle を開くと，ログイン画面を飛ばして早稲田アカウントを選びます。パスワード入力は Apple 標準の「パスワード（Face ID）」を使ってください。ログイン後はダッシュボードに時間割が表示されます。</p>
+                    <p class="step-title">Moodle を開く（自動入力は任意設定）</p>
+                    <p>Safari で Moodle を開くと，ログイン画面スキップとダッシュボードの時間割表示が使えます。パスワード入力まで完全自動化したい場合は，Safari の機能拡張メニューから WasePlus を開き，メールアドレスとパスワードを保存してください。</p>
                 </li>
             </ol>
-            <p class="note">早稲田の Microsoft アカウントが複数表示される場合は，誤選択を防ぐため自動クリックを行いません。</p>
+            <p class="note">ログイン情報の保存は任意です。保存したパスワードはこの端末の Keychain にのみ保管され，いつでもポップアップから削除できます。</p>
         </section>
 
         <section id="support-section" aria-labelledby="support-heading">
@@ -72,7 +72,7 @@
 
         <section aria-labelledby="privacy-heading">
             <h2 id="privacy-heading">プライバシーと情報</h2>
-            <p class="note">パスワードやメールアドレスは一切保存しません。広告 SDK やアクセス解析も使っていません。時間割データだけをお使いの端末の Safari 内に保存します。旧バージョン（2.2 以前）で保存されていた資格情報は，更新後の起動時に自動で削除されます。</p>
+            <p class="note">広告 SDK やアクセス解析は使っておらず，開発者サーバーへデータを収集・送信しません。任意で保存したパスワードはこの端末の Keychain（端末ロック解除時のみ・同期なし）にだけ保管します。</p>
             <div class="list">
                 <a class="row link" href="../legal/privacy.html">プライバシーポリシー</a>
                 <a class="row link" href="../legal/licenses.html">オープンソースライセンス</a>

@@ -1,100 +1,74 @@
+"use strict";
+
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const core = require("../extension/core.js");
 
-function makeElement({ visible = true, type = "", hidden = false, ariaHidden = null, moveOffScreen = false } = {}) {
-  return {
-    hidden,
-    type,
-    style: { display: visible ? "" : "none", visibility: visible ? "" : "hidden" },
-    classList: { contains: (name) => moveOffScreen && name === "moveOffScreen" },
-    getAttribute(name) {
-      if (name === "type") return type;
-      if (name === "aria-hidden") return ariaHidden;
-      return null;
-    },
-  };
-}
+test("isExtensionEnabled defaults to true when unset", () => {
+  assert.equal(core.isExtensionEnabled(undefined), true);
+  assert.equal(core.isExtensionEnabled(null), true);
+  assert.equal(core.isExtensionEnabled(true), true);
+  assert.equal(core.isExtensionEnabled(false), false);
+});
 
-function makeDoc(map) {
-  return {
-    querySelector(selector) {
-      return map[selector] ?? null;
-    },
-  };
-}
-
-test("早稲田大学のメールアドレス判定", () => {
-  assert.equal(core.isWasedaEmail("taro@waseda.jp"), true);
-  assert.equal(core.isWasedaEmail("taro@fuji.waseda.jp"), true);
-  assert.equal(core.isWasedaEmail("Taro@RURI.WASEDA.JP"), true);
-  assert.equal(core.isWasedaEmail("taro@gmail.com"), false);
-  assert.equal(core.isWasedaEmail("taro@notwaseda.jp"), false);
-  assert.equal(core.isWasedaEmail("taro@waseda.jp.example.com"), false);
+test("isWasedaEmail matches waseda.jp and its subdomains only", () => {
+  assert.equal(core.isWasedaEmail("student@akane.waseda.jp"), true);
+  assert.equal(core.isWasedaEmail("STUDENT@FUJI.WASEDA.JP"), true);
+  assert.equal(core.isWasedaEmail("staff@waseda.jp"), true);
+  assert.equal(core.isWasedaEmail("user@notwaseda.jp"), false);
+  assert.equal(core.isWasedaEmail("user@waseda.jp.evil.example"), false);
+  assert.equal(core.isWasedaEmail("@waseda.jp"), false);
   assert.equal(core.isWasedaEmail(""), false);
 });
 
-test("早稲田アカウントが1件だけのとき自動選択候補を返し，複数のときは返さない", () => {
-  const single = core.findSingleWasedaAccount([
-    { email: "personal@gmail.com", id: 1 },
-    { email: "taro@fuji.waseda.jp", id: 2 },
+test("findSingleWasedaAccount selects only when exactly one Waseda account exists", () => {
+  const only = core.findSingleWasedaAccount([
+    { email: "personal@outlook.com", id: 1 },
+    { email: "taro@akane.waseda.jp", id: 2 },
   ]);
-  assert.equal(single?.id, 2);
+  assert.equal(only?.id, 2);
 
-  const duplicated = core.findSingleWasedaAccount([
-    { email: "taro@fuji.waseda.jp", id: 1 },
-    { email: "TARO@FUJI.WASEDA.JP", id: 2 },
+  const ambiguous = core.findSingleWasedaAccount([
+    { email: "taro@akane.waseda.jp", id: 1 },
+    { email: "hanako@fuji.waseda.jp", id: 2 },
   ]);
-  assert.equal(duplicated?.id, 1);
+  assert.equal(ambiguous, null);
 
-  const multiple = core.findSingleWasedaAccount([
-    { email: "taro@fuji.waseda.jp", id: 1 },
-    { email: "jiro@ruri.waseda.jp", id: 2 },
-  ]);
-  assert.equal(multiple, null);
-
-  assert.equal(core.findSingleWasedaAccount([{ email: "personal@gmail.com" }]), null);
+  assert.equal(core.findSingleWasedaAccount([{ email: "personal@gmail.com", id: 1 }]), null);
 });
 
-test("Microsoftのページ判定：パスワード・メール入力画面には介入しない", () => {
-  const kmsiDoc = makeDoc({
-    'form[action*="/kmsi"]': makeElement(),
-    "#idSIButton9": makeElement(),
-  });
-  assert.equal(core.classifyMicrosoftPage(kmsiDoc), "kmsi");
-
-  const passwordDoc = makeDoc({
-    'input[name="passwd"]': makeElement(),
-    '[role="button"][data-test-id], #tilesHolder [data-test-id]': makeElement(),
-  });
-  assert.equal(core.classifyMicrosoftPage(passwordDoc), "none");
-
-  const emailDoc = makeDoc({
-    'input[name="loginfmt"]': makeElement(),
-  });
-  assert.equal(core.classifyMicrosoftPage(emailDoc), "none");
-
-  const pickerDoc = makeDoc({
-    'input[name="passwd"]': makeElement({ type: "hidden" }),
-    'input[name="loginfmt"]': makeElement({ moveOffScreen: true }),
-    '[role="button"][data-test-id], #tilesHolder [data-test-id]': makeElement(),
-  });
-  assert.equal(core.classifyMicrosoftPage(pickerDoc), "accountPicker");
+test("isWasedaSamlUrl validates tenant path and SAML query parameters", () => {
+  const valid =
+    "https://login.microsoftonline.com/b3865172-9887-4b3a-89ff-95a35b92f4c3/saml2?SAMLRequest=abc&RelayState=xyz";
+  assert.equal(core.isWasedaSamlUrl(valid), true);
+  assert.equal(core.isWasedaSamlUrl("https://login.microsoftonline.com/common/oauth2"), false);
+  assert.equal(core.isWasedaSamlUrl("https://example.com/b3865172-9887-4b3a-89ff-95a35b92f4c3/saml2?SAMLRequest=a&RelayState=b"), false);
 });
 
-test("設定未保存時はログイン補助がデフォルト有効で，SAML URLとフロー有効期限を正しく判定する", () => {
-  assert.equal(core.isExtensionEnabled({}), true);
-  assert.equal(core.isExtensionEnabled({ enabled: true }), true);
-  assert.equal(core.isExtensionEnabled({ enabled: false }), false);
+test("isFlowActive accepts timestamps within 2 minutes and rejects stale or future ones", () => {
+  const now = 1_700_000_000_000;
+  assert.equal(core.isFlowActive(now - 5000, now), true);
+  assert.equal(core.isFlowActive(now - core.FLOW_TIMEOUT_MS, now), true);
+  assert.equal(core.isFlowActive(now - core.FLOW_TIMEOUT_MS - 1, now), false);
+  assert.equal(core.isFlowActive(now + 1000, now), false);
+  assert.equal(core.isFlowActive(undefined, now), false);
+});
 
-  assert.equal(
-    core.isWasedaSamlUrl("https://login.microsoftonline.com/b3865172-9887-4b3a-89ff-95a35b92f4c3/saml2?SAMLRequest=abc"),
-    true
-  );
-  assert.equal(core.isWasedaSamlUrl("https://login.microsoftonline.com/common/oauth2/authorize"), false);
+test("classifyMicrosoftPage without saved credentials skips inputs and handles picker/KMSI", () => {
+  assert.equal(core.classifyMicrosoftPage({ kmsiForm: {}, kmsiYesButton: {} }), "kmsi");
+  assert.equal(core.classifyMicrosoftPage({ wasedaAccountTile: {} }), "accountPicker");
+  assert.equal(core.classifyMicrosoftPage({ passwordInput: {}, wasedaAccountTile: {} }), null);
+  assert.equal(core.classifyMicrosoftPage({ emailInput: {}, kmsiForm: {}, kmsiYesButton: {} }), null);
+  assert.equal(core.classifyMicrosoftPage({}), null);
+});
 
-  const now = 1_000_000;
-  assert.equal(core.isFlowActive(now - 10_000, now), true);
-  assert.equal(core.isFlowActive(now - 121_000, now), false);
-  assert.equal(core.isFlowActive(now + 10_000, now), false);
+test("classifyMicrosoftPage with saved credentials automates full sign-in and stops on errors", () => {
+  const opts = { hasCredentials: true };
+  assert.equal(core.classifyMicrosoftPage({ accountTile: {}, passwordInput: {}, submitButton: {} }, opts), "account");
+  assert.equal(core.classifyMicrosoftPage({ passwordInput: {}, submitButton: {} }, opts), "password");
+  assert.equal(core.classifyMicrosoftPage({ passwordInput: {}, submitButton: {}, hasPasswordError: true }, opts), null);
+  assert.equal(core.classifyMicrosoftPage({ emailInput: {}, submitButton: {} }, opts), "email");
+  assert.equal(core.classifyMicrosoftPage({ emailInput: {}, submitButton: {}, hasEmailError: true }, opts), null);
+  assert.equal(core.classifyMicrosoftPage({ otherAccountTile: {} }, opts), "otherAccount");
+  assert.equal(core.classifyMicrosoftPage({ kmsiForm: {}, kmsiYesButton: {} }, opts), "kmsi");
 });

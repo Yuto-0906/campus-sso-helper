@@ -1,45 +1,70 @@
 {
   "manifest_version": 3,
   "name": "WasePlus",
-  "short_name": "WasePlus",
-  "description": "Waseda Moodleのログイン補助と時間割表示を行う非公式のSafari機能拡張です。パスワードやメールアドレスは保存しません。",
   "version": "2.3.0",
-  "permissions": ["storage", "nativeMessaging"],
+  "description": "Waseda Moodleのログイン補助と時間割表示を行います。自動入力を使う場合、パスワードは端末内のKeychainにのみ保存します。",
+  "icons": {
+    "16": "icons/icon.svg",
+    "32": "icons/icon.svg",
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg",
+    "128": "icons/icon.svg"
+  },
+  "action": {
+    "default_title": "WasePlus",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon.svg",
+      "32": "icons/icon.svg",
+      "48": "icons/icon.svg"
+    }
+  },
+  "permissions": [
+    "storage",
+    "nativeMessaging"
+  ],
   "host_permissions": [
     "https://wsdmoodle.waseda.jp/*",
     "https://login.microsoftonline.com/*",
     "https://www.wsl.waseda.jp/syllabus/*"
   ],
+  "background": {
+    "service_worker": "syllabus-background.js"
+  },
   "content_scripts": [
     {
-      "matches": ["https://wsdmoodle.waseda.jp/*"],
-      "js": ["core.js", "moodle.js"],
+      "matches": [
+        "https://wsdmoodle.waseda.jp/*"
+      ],
+      "js": [
+        "core.js",
+        "moodle.js"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://login.microsoftonline.com/*"],
-      "js": ["core.js", "microsoft.js"],
-      "run_at": "document_start"
+      "matches": [
+        "https://wsdmoodle.waseda.jp/my*",
+        "https://wsdmoodle.waseda.jp/"
+      ],
+      "css": [
+        "timetable.css"
+      ],
+      "js": [
+        "timetable-core.js",
+        "timetable.js"
+      ],
+      "run_at": "document_idle"
     },
     {
-      "matches": ["https://wsdmoodle.waseda.jp/my/*"],
-      "js": ["timetable-core.js", "timetable.js"],
-      "css": ["timetable.css"],
+      "matches": [
+        "https://login.microsoftonline.com/*"
+      ],
+      "js": [
+        "core.js",
+        "microsoft.js"
+      ],
       "run_at": "document_idle"
     }
-  ],
-  "background": { "service_worker": "syllabus-background.js" },
-  "action": {
-    "default_title": "WasePlus",
-    "default_popup": "popup/popup.html"
-  },
-  "icons": {
-    "128": "icons/icon.svg",
-    "512": "icons/icon.svg"
-  },
-  "browser_specific_settings": {
-    "safari": {
-      "strict_min_version": "15.4"
-    }
-  }
+  ]
 }

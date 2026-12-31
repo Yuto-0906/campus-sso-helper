@@ -1,75 +1,108 @@
-(async function initPopup() {
+(async function initializePopup() {
   "use strict";
 
-  const core = globalThis.CampusSsoCore;
+  const core = globalThis.WasedaMoodleAutoLoginCore;
+  const api = globalThis.browser;
+  const form = document.getElementById("settings-form");
   const enabledInput = document.getElementById("enabled");
+  const userIdInput = document.getElementById("user-id");
+  const passwordInput = document.getElementById("password");
+  const passwordNote = document.getElementById("password-note");
+  const status = document.getElementById("status");
   const openMoodleButton = document.getElementById("open-moodle");
+  const clearCredentialsButton = document.getElementById("clear-credentials");
   const clearTimetableButton = document.getElementById("clear-timetable");
-  const statusEl = document.getElementById("status");
 
-  function setStatus(message, isError = false) {
-    statusEl.textContent = message;
-    statusEl.classList.toggle("error", isError);
+  if (!core || !api?.storage?.local) {
+    status.textContent = "Safari拡張機能APIを利用できません。";
+    status.classList.add("error");
+    return;
   }
 
-  async function purgeLegacyIfNeeded(saved) {
-    if (!core) return;
-    const hasLegacyLocal = core.LEGACY_STORAGE_KEYS.some((key) => saved[key] !== undefined);
-    if (saved[core.LEGACY_CLEANUP_KEY] !== true || hasLegacyLocal) {
-      await core.requestLegacyCredentialPurge(browser);
+  let hasPassword = false;
+
+  function showStatus(message, isError = false) {
+    status.textContent = message;
+    status.classList.toggle("error", isError);
+  }
+
+  function syncPasswordField(noteText) {
+    passwordInput.placeholder = hasPassword ? "変更するときだけ入力" : "MyWasedaのパスワード";
+    passwordNote.textContent = noteText;
+  }
+
+  async function loadSettings() {
+    const settings = await core.credentialRequest("status");
+    enabledInput.checked = core.isExtensionEnabled(settings.enabled);
+    userIdInput.value = settings.userId ?? "";
+    hasPassword = Boolean(settings.hasPassword);
+    syncPasswordField(
+      hasPassword ? "パスワードは端末のキーチェーンに保存済みです。変更しない場合は空欄のまま保存できます。" : ""
+    );
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const userId = userIdInput.value.trim();
+    const password = passwordInput.value;
+
+    if (password && !userId) {
+      showStatus("メールアドレスも入力してください。", true);
+      return;
     }
-  }
+    if (userId && !password && !hasPassword) {
+      showStatus("自動入力を使うにはパスワードも入力してください。", true);
+      return;
+    }
 
-  try {
-    const keys = core
-      ? ["enabled", core.LEGACY_CLEANUP_KEY, ...core.LEGACY_STORAGE_KEYS]
-      : ["enabled"];
-    const saved = await browser.storage.local.get(keys);
-    enabledInput.checked = core ? core.isExtensionEnabled(saved) : saved.enabled !== false;
-    await purgeLegacyIfNeeded(saved);
-  } catch {
-    setStatus("設定を読み込めませんでした。", true);
-  }
-
-  enabledInput.addEventListener("change", async () => {
-    const enabled = Boolean(enabledInput.checked);
     try {
-      await browser.storage.local.set({ enabled });
-      if (!enabled) {
-        await browser.storage.local.remove("flowStartedAt").catch(() => {});
-      }
-      setStatus(enabled ? "ログイン補助をオンにしました。" : "ログイン補助をオフにしました。");
-    } catch {
-      enabledInput.checked = !enabled;
-      setStatus("設定を保存できませんでした。", true);
+      const saved = await core.credentialRequest("save", {
+        enabled: enabledInput.checked,
+        userId,
+        password,
+      });
+      hasPassword = Boolean(saved.hasPassword);
+      passwordInput.value = "";
+      syncPasswordField(hasPassword ? "パスワードを端末のキーチェーンに保存しました。" : "");
+      showStatus("保存しました。");
+    } catch (error) {
+      showStatus(error.message, true);
     }
   });
 
   openMoodleButton.addEventListener("click", async () => {
-    const url = core?.MOODLE_HOME_URL || "https://wsdmoodle.waseda.jp/my/";
+    await api.tabs.create({ url: core.MOODLE_HOME_URL });
+    window.close();
+  });
+
+  async function removeTimetableData() {
+    const all = await api.storage.local.get(null);
+    const keys = Object.keys(all).filter((key) => key.startsWith("csh-timetable-v1:"));
+    if (keys.length) await api.storage.local.remove(keys);
+  }
+
+  clearCredentialsButton.addEventListener("click", async () => {
     try {
-      if (browser.tabs?.create) {
-        await browser.tabs.create({ url });
-        window.close();
-        return;
-      }
-    } catch {
-      // Fallback to window.open below.
+      await core.credentialRequest("clear");
+    } catch (error) {
+      showStatus(error.message, true);
+      return;
     }
-    window.open(url, "_blank", "noopener,noreferrer");
+    userIdInput.value = "";
+    passwordInput.value = "";
+    hasPassword = false;
+    syncPasswordField("");
+    showStatus("保存したログイン情報を削除しました。");
   });
 
   clearTimetableButton.addEventListener("click", async () => {
-    if (!window.confirm("この端末に保存されている時間割データを削除しますか？")) return;
-    try {
-      const all = await browser.storage.local.get(null);
-      const timetableKeys = Object.keys(all).filter((key) => key.startsWith("timetable:"));
-      if (timetableKeys.length > 0) {
-        await browser.storage.local.remove(timetableKeys);
-      }
-      setStatus("時間割データを削除しました。");
-    } catch {
-      setStatus("時間割データを削除できませんでした。", true);
-    }
+    await removeTimetableData();
+    showStatus("時間割を削除しました。Moodleを開き直すと自動で読み込まれます。");
   });
+
+  try {
+    await loadSettings();
+  } catch (error) {
+    showStatus(error.message, true);
+  }
 })();
