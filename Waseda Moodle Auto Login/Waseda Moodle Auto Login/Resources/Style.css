@@ -305,7 +305,20 @@ a.row:active {
     margin: 0;
     color: var(--color-text);
     font-size: var(--type-body-size);
+    font-weight: var(--type-headline-weight);
     line-height: var(--type-headline-line);
+}
+
+.step-shot {
+    margin: var(--space-12) 0 0;
+}
+
+.step-shot img {
+    display: block;
+    width: min(100%, var(--width-form));
+    height: auto;
+    border: 1px solid var(--color-separator);
+    border-radius: var(--radius-x-large);
 }
 
 @media (min-width: 600px) {

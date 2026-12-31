@@ -146,14 +146,22 @@ form {
   display: none;
 }
 
-.links {
-  display: grid;
+.row.link {
+  color: var(--color-text);
+  text-decoration: none;
 }
 
-.links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--size-target);
+.row.link:active {
+  background: var(--color-fill);
+}
+
+.row.link::after {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-top: 2px solid var(--color-text-muted);
+  border-right: 2px solid var(--color-text-muted);
+  transform: rotate(45deg);
+  content: "";
 }
 
 /* 読み上げ対象として残しつつ，空のときはgapも取らせない。 */
@@ -220,19 +228,24 @@ button:active {
   text-align: center;
 }
 
-.field span {
-  flex: 0 0 5em;
+.field {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  padding-block: var(--space-8);
 }
 
-.field {
-  padding-block: 0;
+.field span {
+  color: var(--color-text-muted);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
 }
 
 /* 17pxにして，iOSが入力時に画面を拡大しないようにする。 */
 .field input {
-  flex: 1;
+  width: 100%;
   min-width: 0;
-  min-height: var(--size-target);
+  min-height: var(--size-target-min);
   padding: 0;
   border: 0;
   outline: 0;

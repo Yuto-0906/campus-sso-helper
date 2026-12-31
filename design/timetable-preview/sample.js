@@ -1,5 +1,5 @@
 "use strict";
-// Fictional courses; this page cannot connect to university or sign-in services.
+// UI verification harness for timetable screens; not bundled in the iOS app.
 globalThis.CampusTimetableSample = {
   selected: "2026:fall_semester", notes: [], hidden: {}, failed: {},
   courses: [

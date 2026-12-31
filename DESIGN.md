@@ -32,6 +32,10 @@
 | https://developer.apple.com/design/human-interface-guidelines/layout | 84fad2 | 大事なものを上に置く。余白，面，区切り線でまとまりを示す。幅が変わっても機能を変えない。セーフエリアを守る |
 | https://developer.apple.com/design/human-interface-guidelines/lists-and-tables | c5b5b7 | 設定ガイド，ポップアップ，編集画面は，見出しと脚注を持つグループ化したリストで組む。移動する行だけに山形を付ける。行の文は短くする |
 | https://developer.apple.com/design/human-interface-guidelines/sheets | 516bb6 | 「キャンセル」を上端の左，「保存」を上端の右に置く。iPadでは中央に出し，背後を暗くする。払って閉じる操作は，HTMLで標準の動きを再現できないため採用しない |
+| https://developer.apple.com/design/human-interface-guidelines/text-fields | e1b906 | ポップアップや編集画面の入力欄は，プレースホルダーだけに頼らず独立した見出しラベルを上段に置き，320px幅でも長いメールアドレスが途切れない十分な幅を確保する |
+| https://developer.apple.com/design/human-interface-guidelines/toggles | 241ae2 | iOS/iPadOSのリスト行のオン／オフ切替にはチェックボックスではなくスイッチを使い，ポップアップと時間割編集モーダルで同じ見た目・操作に統一する |
+| https://developer.apple.com/design/human-interface-guidelines/color | 91b860 | 同じ色を異なる役割に使わない。グループ化した背景と面，区切り線で階層を示し，選択状態やスイッチは色だけでなく形でも区別する |
+| https://developer.apple.com/design/human-interface-guidelines/dark-mode | 2c3c67 | 本体アプリとポップアップはライト・ダーク両対応とし，文字と操作要素のコントラストを保つ。下部の広告枠も地の色に合わせ，セパレーターで本文と区切る |
 | https://m3.material.io/foundations/layout/grids-spacing/spacing | 2b557a | 同じ関係には同じ間隔を使う。行の先頭の番号をそろえる。操作は，影響する内容の近くに置く |
 | https://m3.material.io/foundations/layout/breakpoints/overview | f095a2 | 600と840の区切りを使う。600未満と600〜839は1つの領域にする。840以上で推奨される2つの領域は，並べる内容がないため採用しない |
 | https://carbondesignsystem.com/building-blocks/foundations/spacing/overview | b0478a | 間隔は親が決める。一部は密でも，画面全体は混ませない。数値はFluent 2に統一するため使わない |
@@ -83,7 +87,8 @@
 |---|---|
 | リストの行 | 高さ44以上，角丸12の面にまとめる。移動する行は右に山形，その場で動く行は茶色の文字 |
 | 主ボタン | 高さ44以上，角丸12，単色 |
-| 入力欄 | 行の右側に置く。文字は17 |
+| 入力欄 | ラベルを上段，入力欄を下段に縦積みし，320px幅でも長いメールアドレスが収まる全幅を取る。文字は17 |
+| トグルスイッチ | iOSのリスト行はチェックボックスではなく51×31のスイッチに統一する |
 | ダイアログ | 上端に，左「キャンセル」，中央に作業名，右「保存」を固定する。長い科目名は本文に置き，エラーは上端のすぐ下に出す |
 | 時間割のコマ | 利用者が選んだ色の面。枠と影は付けない |
 

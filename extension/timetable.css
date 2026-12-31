@@ -123,21 +123,27 @@
 .csh-modal .csh-modal-subject { margin: 0; color: var(--color-text); font-size: var(--type-title3-size); font-weight: 700; line-height: var(--type-title3-line); }
 .csh-modal-links { display: flex; gap: var(--space-24); margin-bottom: var(--space-8); }
 .csh-modal a { display: inline-flex; align-items: center; min-height: var(--size-target); color: var(--color-accent); font-size: var(--type-subhead-size); text-decoration: none; }
-.csh-placement-editor { min-width: 0; margin: 0 0 var(--space-8); padding: 0; border: 0; border-radius: var(--radius-x-large); overflow: hidden; background: var(--color-surface); }
-.csh-placement-editor + .csh-placement-editor, .csh-modal > .csh-field + div { margin-top: var(--space-16); }
+.csh-placement-editor, .csh-field-group { min-width: 0; margin: 0 0 var(--space-8); padding: 0; border: 0; border-radius: var(--radius-x-large); overflow: hidden; background: var(--color-surface); }
+.csh-placement-editor + .csh-placement-editor, .csh-field-group, .csh-modal > .csh-field + div { margin-top: var(--space-12); }
 .csh-field { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-height: var(--size-target); margin: 0; padding: 0 var(--space-16); background: var(--color-surface); color: var(--color-text); font-size: var(--type-body-size); font-weight: 400; }
 .csh-field > span { flex: none; }
-.csh-modal .csh-placement-editor > * + * { border-top: 1px solid var(--color-separator); }
-.csh-modal > .csh-field { margin-top: var(--space-8); border-radius: var(--radius-x-large); }
+.csh-modal .csh-placement-editor > * + *, .csh-modal .csh-field-group > * + * { border-top: 1px solid var(--color-separator); }
+.csh-modal > .csh-field { margin-top: var(--space-12); border-radius: var(--radius-x-large); }
 /* 17pxにして，iOSが入力時に画面を拡大しないようにする。 */
 .csh-field input:not([type="checkbox"], [type="color"]), .csh-field select, .csh-field textarea { flex: 1; width: auto; min-width: 0; height: auto; min-height: var(--size-target); margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--color-text-muted); font: inherit; text-align: end; }
 .csh-field select { flex: none; appearance: auto; text-align-last: end; }
-.csh-field:has(textarea) { flex-direction: column; align-items: stretch; gap: 0; padding-top: var(--space-12); }
-.csh-field textarea { min-height: 72px; padding: var(--space-4) 0 var(--space-12); line-height: var(--type-headline-line); resize: none; text-align: start; }
-.csh-field input[type="color"] { width: 44px; height: 28px; margin: 0; padding: 0; border: 0; background: none; }
-.csh-field input[type="checkbox"] { width: 22px; height: 22px; margin: 0; accent-color: var(--color-primary); }
+.csh-field:has(textarea) { flex-direction: column; align-items: stretch; gap: var(--space-2); padding-top: var(--space-12); }
+.csh-field:has(textarea) > span { color: var(--color-text-muted); font-size: var(--type-footnote-size); line-height: var(--type-footnote-line); }
+.csh-field textarea { min-height: 72px; padding: var(--space-4) 0 var(--space-12); color: var(--color-text); line-height: var(--type-headline-line); resize: none; text-align: start; }
+.csh-field input[type="color"] { width: 32px; height: 32px; margin: 0; padding: 0; border: 1px solid var(--color-separator); border-radius: var(--radius-full); background: none; overflow: hidden; cursor: pointer; }
+.csh-field input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.csh-field input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--radius-full); }
+.csh-field input[type="checkbox"] { position: relative; flex: none; width: 51px; height: 31px; margin: 0; border-radius: var(--radius-full); appearance: none; -webkit-appearance: none; background: var(--color-separator); cursor: pointer; transition: background 200ms ease; }
+.csh-field input[type="checkbox"]::after { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: var(--radius-full); background: var(--color-on-primary); content: ""; transition: transform 200ms ease; }
+.csh-field input[type="checkbox"]:checked { background: var(--color-primary); }
+.csh-field input[type="checkbox"]:checked::after { transform: translateX(20px); }
 .csh-placement-editor button { display: block; width: 100%; padding: 0 var(--space-16); border-radius: 0; font-size: var(--type-body-size); text-align: start; }
-.csh-modal > button { width: 100%; padding: 0 var(--space-16); text-align: start; font-size: var(--type-body-size); }
+.csh-modal > button { display: block; width: 100%; margin-top: var(--space-12); padding: 0 var(--space-16); border-radius: var(--radius-x-large); background: var(--color-surface); text-align: start; font-size: var(--type-body-size); }
 .csh-modal button.csh-danger { color: var(--color-danger); }
 
 @media (max-width: 599.98px) {

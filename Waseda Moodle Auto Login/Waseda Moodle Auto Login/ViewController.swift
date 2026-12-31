@@ -18,6 +18,8 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
     private let purchaseManager = PurchaseManager()
     private lazy var adManager = AdManager(purchaseManager: purchaseManager)
     private let bannerHostView = UIView()
+    private let bannerTopSeparator = UIView()
+    private static let bannerTopSpacing: CGFloat = 8
     private var bannerHeightConstraint: NSLayoutConstraint?
     private var cancellables = Set<AnyCancellable>()
     private var didFinishInitialNavigation = false
@@ -34,9 +36,7 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
         observePurchaseState()
         configureAdvertising()
 
-        let startURL = ProcessInfo.processInfo.arguments.contains("--timetable-sample")
-            ? Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "demo")!
-            : Bundle.main.url(forResource: "Main", withExtension: "html")!
+        let startURL = Bundle.main.url(forResource: "Main", withExtension: "html")!
         self.webView.loadFileURL(startURL, allowingReadAccessTo: Bundle.main.resourceURL!)
     }
 
@@ -65,15 +65,6 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
         } else {
             didFinishInitialNavigation = true
         }
-
-        #if DEBUG
-        // CI operates the real offline sample. This hook is absent from App Store builds.
-        if let url = webView.url, url.isFileURL,
-           url.deletingLastPathComponent().lastPathComponent == "demo",
-           let captureScript = ProcessInfo.processInfo.environment["CSH_STORE_PREVIEW_SCRIPT"] {
-            webView.evaluateJavaScript(captureScript)
-        }
-        #endif
     }
 
     func webView(
@@ -106,13 +97,6 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        #if DEBUG
-        if ProcessInfo.processInfo.environment["CSH_STORE_PREVIEW_SCRIPT"] != nil,
-           let event = message.body as? String,
-           event.hasPrefix("STORE_PREVIEW:") {
-            FileHandle.standardOutput.write(Data((event + "\n").utf8))
-        }
-        #endif
     }
 
     private func configureBannerLayout() {
@@ -120,6 +104,10 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
         bannerHostView.clipsToBounds = true
         bannerHostView.isHidden = true
         view.addSubview(bannerHostView)
+
+        bannerTopSeparator.translatesAutoresizingMaskIntoConstraints = false
+        bannerTopSeparator.backgroundColor = .separator
+        bannerHostView.addSubview(bannerTopSeparator)
 
         // ライトだけの画面でも広告枠が黒い帯にならないよう，表示中のページの背景色に合わせる。
         webView.publisher(for: \.underPageBackgroundColor)
@@ -130,6 +118,7 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
             .store(in: &cancellables)
 
         webView.translatesAutoresizingMaskIntoConstraints = false
+        let separatorHeight = 1.0 / max(traitCollection.displayScale, 1.0)
         NSLayoutConstraint.activate([
             webView.topAnchor.constraint(equalTo: view.topAnchor),
             webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -137,7 +126,11 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
             webView.bottomAnchor.constraint(equalTo: bannerHostView.topAnchor),
             bannerHostView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             bannerHostView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            bannerHostView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            bannerHostView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            bannerTopSeparator.topAnchor.constraint(equalTo: bannerHostView.topAnchor),
+            bannerTopSeparator.leadingAnchor.constraint(equalTo: bannerHostView.leadingAnchor),
+            bannerTopSeparator.trailingAnchor.constraint(equalTo: bannerHostView.trailingAnchor),
+            bannerTopSeparator.heightAnchor.constraint(equalToConstant: separatorHeight)
         ])
 
         let heightConstraint = bannerHostView.heightAnchor.constraint(equalToConstant: 0)
@@ -183,7 +176,7 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
         guard let heightConstraint = bannerHeightConstraint else { return }
         let height: CGFloat = bannerHostView.isHidden
             ? 0
-            : AdManager.bannerHeight + view.safeAreaInsets.bottom
+            : AdManager.bannerHeight + Self.bannerTopSpacing + view.safeAreaInsets.bottom
         if heightConstraint.constant != height {
             heightConstraint.constant = height
         }
@@ -226,7 +219,7 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
             switch outcome {
             case .restored(let adFree):
                 if adFree {
-                    self.setPurchaseStatus("購入を復元し，広告を非表示にしました。")
+                    self.setPurchaseStatus("購入を復元し、広告を非表示にしました。")
                 } else {
                     self.setPurchaseStatus("復元できる購入が見つかりませんでした。")
                 }
@@ -292,7 +285,7 @@ class ViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHan
             ) { [weak self] error in
                 guard let error else { return }
                 DispatchQueue.main.async {
-                    self?.updateStatus("Safari機能拡張の設定を開けなかったため，アプリ設定を開きます。", isError: true)
+                    self?.updateStatus("Safari機能拡張の設定を開けなかったため、アプリ設定を開きます。", isError: true)
                     self?.openAppSettings()
                 }
             }

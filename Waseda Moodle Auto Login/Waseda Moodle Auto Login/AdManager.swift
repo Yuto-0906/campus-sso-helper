@@ -65,6 +65,13 @@ final class AdManager: NSObject {
                 self?.beginAdSetupIfPossible()
             }
             .store(in: &cancellables)
+
+        NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.handleForegroundReturn()
+            }
+            .store(in: &cancellables)
     }
 
     func start(from viewController: UIViewController, bannerContainer: UIView) {
@@ -228,6 +235,20 @@ final class AdManager: NSObject {
                 self?.isLoadingInterstitial = false
             }
         }
+    }
+
+    private func handleForegroundReturn() {
+        guard didGatherConsent,
+              !purchaseManager.isAdFree,
+              ConsentInformation.shared.canRequestAds,
+              AdConfiguration.isConfigured else {
+            return
+        }
+        if bannerView == nil, bannerRetryTask == nil {
+            bannerRetryCount = 0
+            loadBannerIfNeeded()
+        }
+        loadInterstitialIfNeeded()
     }
 
     /// 失敗したバナーを，間隔を空けて読み込み直す。

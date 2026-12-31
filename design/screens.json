@@ -31,7 +31,7 @@
     },
     {
       "name": "timetable-demo",
-      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "path": "design/timetable-preview/index.html",
       "wait": 800,
       "widths": [
         "mobile",
@@ -41,7 +41,7 @@
     },
     {
       "name": "timetable-all",
-      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "path": "design/timetable-preview/index.html",
       "widths": [
         "mobile",
         "tablet"
@@ -50,7 +50,7 @@
     },
     {
       "name": "timetable-long-names",
-      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "path": "design/timetable-preview/index.html",
       "widths": [
         "mobile",
         "tablet"
@@ -60,7 +60,7 @@
     },
     {
       "name": "timetable-editor",
-      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "path": "design/timetable-preview/index.html",
       "run": "await new Promise((r) => setTimeout(r, 500)); document.querySelector('.csh-card-edit').click()",
       "widths": [
         "mobile",
@@ -70,7 +70,7 @@
     },
     {
       "name": "timetable-editor-error",
-      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "path": "design/timetable-preview/index.html",
       "widths": [
         "mobile",
         "tablet"
@@ -79,7 +79,7 @@
     },
     {
       "name": "timetable-status",
-      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "path": "design/timetable-preview/index.html",
       "widths": [
         "mobile"
       ],
@@ -87,7 +87,7 @@
     },
     {
       "name": "timetable-editor-scrolled",
-      "path": "Waseda Moodle Auto Login/Waseda Moodle Auto Login/Resources/demo/index.html",
+      "path": "design/timetable-preview/index.html",
       "widths": [
         "small",
         "mobile"

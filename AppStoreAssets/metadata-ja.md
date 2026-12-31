@@ -20,68 +20,71 @@
 
 ## Promotional Text
 
-Waseda Moodleへのログインを補助し，履修科目の時間割をSafariに表示します。シラバスから曜日・時限・教室も取得します。
+Waseda Moodleへのログインを自動化し、履修科目の時間割をSafariに表示する拡張機能です。シラバスから曜日・時限・教室も取り込みます。
 
 ## Description
 
-いつものMoodleに，見やすい時間割を。WasePlus（ワセプラス）は，Waseda Moodleの時間割とログインを使いやすくする，iPhone・iPad向けの非公式Safari機能拡張です。
+いつものWaseda Moodleを、もう少し使いやすく。WasePlus（ワセプラス）は、ログインの手間を減らし、履修科目の時間割をMoodle上に表示するiPhone・iPad向けの非公式Safari機能拡張です。
 
 主な機能
 
-・対象のログイン画面からMicrosoft SSOへ自動で移動
-・保存した大学メールアドレスに一致するアカウントを選択
-・メールアドレスとパスワードを自動入力
-・サインイン後は学習支援サイトへ自動で戻る
-・多要素認証や追加確認が必要な場合は画面を停止
-・ログイン後に履修科目とシラバスを取得し，時間割を表示
-・学期の切替，曜日・時限の手動修正，科目メモ，予定メモ
+・Waseda Moodleのログイン画面からMicrosoftサインインへ自動で移動
+・登録した大学メールアドレスとパスワードを自動入力
+・サインイン後にWaseda Moodleへ自動で戻る
+・多要素認証や追加確認が出たときは自動で止まる
+・履修科目とシラバスを読み込み、曜日・時限・教室入りの時間割を表示
+・学期の切り替え、曜日・時限の手動修正、科目ごとのメモ・色分け、予定の追加
 
-開き直しても，前回の学期と時間割からすぐに確認できます。シラバスから取得できなかった科目は手動で配置でき，教室やメモ，色も自分で変更できます。アプリ内では，大学へのログインなしで時間割のサンプルを試せます。
+アプリを開き直しても前回の学期と時間割がそのまま残るため、授業前でもすぐ教室を確認できます。シラバスから取れなかった科目も手動で配置できます。
 
 Better Waseda Moodleについて
 
-時間割機能は，mkihr-ojisan氏のBetter Waseda Moodleの仕様と公開実装（MIT License）を参考に，iOS向けに実装しています。アプリ内の「オープンソースライセンス」に作者名，参照先，ライセンス全文を掲載しています。
+時間割の科目取得やシラバス検索の仕組みは、mkihr-ojisan氏のBetter Waseda Moodle（MIT License）を参考にiOS向けに実装しています。アプリ内の「オープンソースライセンス」に作者名、参照先、ライセンス全文を掲載しています。
 参照先：https://github.com/mkihr-ojisan/better-waseda-moodle
 
 プライバシー
 
-パスワードはiOSのKeychainに保存し，端末のロック解除中にMicrosoftのログイン画面への入力だけに使用します。メールアドレスと時間割データはSafari機能拡張の端末内領域に保存します。履修科目の検索には早稲田大学のWebシラバスを利用します。開発者のサーバーへは送信しません。アプリ本体の設定ガイド画面にはGoogle AdMobによる広告が表示され，買い切りのアプリ内課金で広告を非表示にできます。本アプリはApp Tracking Transparencyによる追跡許可を求めておらず，IDFAを用いたトラッキングや行動分析SDKは使用していません。広告と課金の詳細はプライバシーポリシーをご確認ください。
+パスワードはiOSのキーチェーンに保存し、端末のロック解除中にMicrosoftのサインイン画面へ入力するときだけ使います。メールアドレスや時間割データは端末内のSafari拡張領域に保存し、開発者のサーバーには送りません。履修科目の検索には早稲田大学のWebシラバスを利用します。アプリ本体の画面にはGoogle AdMobの広告が表示されますが、買い切りのアプリ内課金で非表示にできます。App Tracking Transparencyによる追跡許可は求めず、IDFAを使ったトラッキングや行動分析SDKも使っていません。詳しくはプライバシーポリシーをご覧ください。
 
 ご注意
 
-本アプリの利用には，対象の教育機関から発行された有効なアカウントが必要です。WasePlusは，対象の教育機関，Moodle Pty LtdおよびMicrosoftの公式アプリではなく，これらの組織による承認・後援を示すものではありません。
+利用には早稲田大学から発行された有効なアカウントが必要です。WasePlusは早稲田大学、Moodle Pty Ltd、Microsoftの公式アプリではなく、これらの組織による承認・後援を示すものではありません。
 
 ## Keywords
 
 SSO,Safari,機能拡張,ログイン,大学,学生,時間割,シラバス,学習支援,自動入力,Microsoft
 
-## What's New 2.2.0
+## What's New 2.2.1
 
-- アプリ本体の設定ガイド画面に広告を追加しました。画面下部のバナー広告と，ごくまれに表示される全画面広告があります。
-- 買い切りのアプリ内課金（¥300）で広告を非表示にできるようにしました。「購入を復元」から機種変更後も復元できます。
-- プライバシーポリシーを更新し，広告とアプリ内課金についての説明を追加しました。
+- 初期設定の手順に、iPhoneの実際の設定画面を使ったスクリーンショットを追加しました。
+- アプリ本体、Safariポップアップ、時間割編集画面のレイアウトと説明文を見直しました。
+- 時間割のサンプル画面を削除し、設定画面をすっきりさせました。
+- バナー広告の背景色と再取得時の動作を改善しました。
 
 ## Review Notes
 
-WasePlus is an unofficial Safari Web Extension that assists a user-controlled sign-in flow from a specific university learning service to Microsoft SSO.
+WasePlus is an unofficial Safari Web Extension that assists a user-controlled sign-in flow from Waseda Moodle to Microsoft SSO.
 
 Important security details:
 - The extension requests access to `wsdmoodle.waseda.jp`, `login.microsoftonline.com`, and `www.wsl.waseda.jp/syllabus/*`.
 - The syllabus host is used to look up course codes and titles and retrieve timetable details after sign-in.
-- Passwords are stored in the iOS Keychain using kSecAttrAccessibleWhenUnlockedThisDeviceOnly. The previous local-storage password is removed only after a successful migration. The email address and timetable preferences remain in local extension storage. Credentials are never sent to the developer.
+- Passwords are stored in the iOS Keychain using kSecAttrAccessibleWhenUnlockedThisDeviceOnly. The email address and timetable preferences remain in local extension storage. Credentials are never sent to the developer.
 - The password is inserted only into the Microsoft-hosted password field during a user-initiated login flow.
 - MFA, consent, password-change, and other additional-verification screens are never bypassed.
 - The containing app displays ads from Google AdMob (banner ads in a fixed 320x50 size at the bottom of the screen, and occasionally an interstitial ad after a page transition). Ads are not shown inside the Safari web extension. The interstitial frequency is limited by launch count, elapsed time, and a per-session cap.
 - The containing app offers a one-time, non-consumable in-app purchase ("Remove Ads", product ID: `jp.yuto.campusssohelper.removeads`) that hides all ads. A "Restore Purchases" button is available. The purchase can be tested in the App Store sandbox.
 - Google AdMob and the Google User Messaging Platform (UMP) SDK are used for advertising and consent management. The app does not request App Tracking Transparency permission and does not use the advertising identifier (IDFA) for tracking. Purchases are processed by Apple; the developer does not receive payment information.
 - The app's privacy policy explains advertising, consent, and the in-app purchase.
-- To review the timetable without an institutional account, open the containing app and tap "時間割のサンプルを試す" (Try the timetable sample). This offline page uses fictional courses and the same timetable renderer and editor as the extension. It supports term switching, course edits, colors, hiding, and schedule notes. Closing the sample discards its edits. It does not contact university or sign-in services.
 
-The live flow requires an active account issued by the supported educational institution. Such credentials cannot be shared with App Review. The containing app explains setup and data handling. Please contact the developer through App Store Connect if additional review material is required.
+The live flow requires an active account issued by Waseda University. Such credentials cannot be shared with App Review. The containing app includes step-by-step screenshots showing how to enable the Safari extension and save credentials. Please contact the developer through App Store Connect if additional review material is required.
 
 This app is not affiliated with or endorsed by Waseda University, Moodle Pty Ltd, or Microsoft.
 
-Changes from the released version 2.0.0: timetable display, public syllabus lookups, restored term selection, cached timetable display, password storage protection, AdMob advertising in the containing app, and a one-time in-app purchase to remove ads. Timetable data is obtained for the signed-in user on their own device, not through a developer backend. Syllabus requests are sequential, paced, and cached. We do not distribute course materials or bypass access controls. The containing app includes the MIT license and attribution for the Better Waseda Moodle reference implementation.
+Changes from version 2.2.0:
+- Added step-by-step setup screenshots in the containing app.
+- Removed the in-app timetable sample page to keep the containing app focused on setup and settings.
+- Improved the layout and typography of the containing app, extension popup, and timetable editor (stacked form fields for narrow screens, consistent iOS toggle switches, and refined copy).
+- Improved banner ad background matching, separator styling, and retry/foreground recovery when an ad fails to load.
 
 ## App Privacy
 

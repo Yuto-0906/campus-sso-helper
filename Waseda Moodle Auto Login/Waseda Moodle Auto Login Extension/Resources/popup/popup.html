@@ -21,12 +21,12 @@
         <div class="group">
           <div class="list">
             <label class="row field">
-              <span>メール</span>
+              <span>メールアドレス</span>
               <input id="user-id" type="email" autocomplete="username" placeholder="大学のメールアドレス" aria-label="大学メールアドレス" required />
             </label>
             <label class="row field">
               <span>パスワード</span>
-              <input id="password" type="password" autocomplete="current-password" placeholder="変更するときだけ入力" />
+              <input id="password" type="password" autocomplete="current-password" placeholder="MyWasedaのパスワード" />
             </label>
           </div>
           <p id="password-note" class="note"></p>
@@ -44,14 +44,16 @@
       <div class="group">
         <div class="list">
           <button id="clear-timetable" class="row danger" type="button">時間割データを削除</button>
-          <button id="clear-settings" class="row danger" type="button">資格情報を削除</button>
+          <button id="clear-settings" class="row danger" type="button">ログイン情報と時間割を削除</button>
         </div>
-        <p class="note">パスワードはこの端末のKeychainに保存し，Microsoftのログイン画面への入力だけに使います。端末のロック中は読み出せません。</p>
+        <p class="note">パスワードはこの端末のキーチェーンに保存され、Microsoftのログイン入力にのみ使います。ロック中は読み出せません。</p>
       </div>
 
-      <div class="note links">
-        <a href="https://yuto-0906.github.io/campus-sso-helper/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>
-        <span>早稲田大学およびMicrosoftの公式の機能拡張ではありません。</span>
+      <div class="group">
+        <div class="list">
+          <a class="row link" href="https://yuto-0906.github.io/campus-sso-helper/privacy.html" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>
+        </div>
+        <p class="note">早稲田大学・Microsoftとは関係のない非公式の拡張機能です。</p>
       </div>
     </main>
     <script src="../core.js"></script>

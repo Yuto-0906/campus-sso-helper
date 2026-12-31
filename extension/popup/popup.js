@@ -26,14 +26,19 @@
     status.classList.toggle("error", isError);
   }
 
+  function syncPasswordField(noteText) {
+    passwordInput.placeholder = hasPassword ? "変更するときだけ入力" : "MyWasedaのパスワード";
+    passwordNote.textContent = noteText;
+  }
+
   async function loadSettings() {
     const settings = await core.credentialRequest("status");
     enabledInput.checked = Boolean(settings.enabled);
     userIdInput.value = settings.userId ?? "";
     hasPassword = settings.hasPassword;
-    passwordNote.textContent = hasPassword
-      ? "パスワードは保存済みです。変更しない場合は空欄のまま保存できます。"
-      : "";
+    syncPasswordField(
+      hasPassword ? "パスワードは保存済みです。変えない場合は空欄のまま保存できます。" : ""
+    );
   }
 
   form.addEventListener("submit", async (event) => {
@@ -50,8 +55,8 @@
       const saved = await core.credentialRequest("save", { enabled: enabledInput.checked, userId, password });
       hasPassword = saved.hasPassword;
       passwordInput.value = "";
-      passwordNote.textContent = hasPassword ? "パスワードはKeychainに保存済みです。" : "";
-      showStatus("設定を保存しました。");
+      syncPasswordField(hasPassword ? "パスワードを保存しました。" : "");
+      showStatus("保存しました。");
     } catch (error) { showStatus(error.message, true); }
   });
 
@@ -68,7 +73,7 @@
 
   clearTimetableButton.addEventListener("click", async () => {
     await removeTimetableData();
-    showStatus("時間割データを削除しました。Moodleを再読み込みすると自動取得します。");
+    showStatus("時間割を削除しました。Moodleを開き直すと自動で読み込まれます。");
   });
 
   clearSettingsButton.addEventListener("click", async () => {
@@ -79,8 +84,8 @@
     userIdInput.value = "";
     passwordInput.value = "";
     hasPassword = false;
-    passwordNote.textContent = "";
-    showStatus("資格情報と時間割データを削除しました。");
+    syncPasswordField("");
+    showStatus("ログイン情報と時間割を削除しました。");
   });
 
   try { await loadSettings(); }

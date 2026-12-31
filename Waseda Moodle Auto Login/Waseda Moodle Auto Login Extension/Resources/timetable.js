@@ -40,7 +40,7 @@
     const response = await fetch("https://wsdmoodle.waseda.jp/my/", { credentials: "include" });
     if (!response.ok) throw new Error(`Moodleの応答: HTTP ${response.status}`);
     const key = getSessionKeyFrom(await response.text());
-    if (!key) throw new Error("Moodleにログインした後，ダッシュボードを開いてください。");
+    if (!key) throw new Error("Moodleにログインしてから、ダッシュボードを開いてください。");
     return key;
   }
 
@@ -195,7 +195,7 @@
     const confirmed = state.courses.filter((course) => state.records[course.id]?.syllabusKey &&
       core.academicYear(state.records[course.id].syllabusYear)).length;
     const placed = state.courses.filter((course) => state.records[course.id]?.placements?.length).length;
-    return `履修${state.courses.length}科目。シラバス確認済み${confirmed}科目，時間割配置済み${placed}科目。`;
+    return `履修${state.courses.length}科目（シラバス確認済み ${confirmed}・時間割配置済み ${placed}）`;
   }
 
   async function synchronize(force = false) {
@@ -584,11 +584,15 @@
     for (const p of record.placements ?? []) readers.push(placementEditor(placementList, p));
     panel.appendChild(placementList);
     panel.appendChild(makeButton("曜日・時限を追加", () => readers.push(placementEditor(placementList))));
-    const note = addField(panel, "メモ", el("textarea")); note.value = record.note ?? "";
-    const color = addField(panel, "カードの色", el("input"));
+    const note = addField(panel, "メモ", el("textarea"));
+    note.placeholder = "課題や教室の補足など";
+    note.value = record.note ?? "";
+    const optionsGroup = el("div", "csh-field-group");
+    const color = addField(optionsGroup, "カードの色", el("input"));
     color.type = "color"; color.value = /^#[0-9a-f]{6}$/i.test(record.color ?? "") ? record.color : "#00ad88";
-    const hidden = addField(panel, "この科目を非表示", el("input"));
-    hidden.type = "checkbox"; hidden.checked = state.hidden[course.id] === true;
+    const hidden = addField(optionsGroup, "この科目を非表示", el("input"));
+    hidden.type = "checkbox"; hidden.setAttribute("role", "switch"); hidden.checked = state.hidden[course.id] === true;
+    panel.appendChild(optionsGroup);
   }
 
   function editNote(existing) {
@@ -599,7 +603,9 @@
       await saveStorage();
     } });
     const selected = selectedTerm();
-    const title = addField(panel, "タイトル", el("input")); title.value = existing?.title ?? "";
+    const title = addField(panel, "タイトル", el("input"));
+    title.placeholder = "ゼミ・補講など";
+    title.value = existing?.title ?? "";
     const editor = el("div");
     const entry = placementEditor(editor, existing ?? { year: selected?.year, term: selected?.term });
     editor.querySelector(".csh-danger")?.remove();

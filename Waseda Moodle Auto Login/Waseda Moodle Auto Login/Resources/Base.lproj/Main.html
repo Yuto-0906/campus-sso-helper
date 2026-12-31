@@ -1,9 +1,8 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>WasePlus</title>
     <link rel="stylesheet" href="../Style.css">
 </head>
@@ -11,69 +10,74 @@
     <main>
         <header>
             <h1>WasePlus</h1>
-            <p>Safariで，Waseda Moodleへのログインを補助し，時間割を表示します。</p>
+            <p>Safariで開くWaseda Moodleに自動ログインし、時間割もそのまま表示できる拡張機能です。</p>
         </header>
 
         <div class="lead-action">
-            <a class="primary-action" href="campus-sso-helper://extension-settings">Safari機能拡張の設定を開く</a>
-            <p id="action-status" class="action-status" role="status" aria-live="polite"></p>
-            <p class="note">開かないときは，<a href="campus-sso-helper://app-settings">アプリの設定</a>から「アプリ」→「Safari」→「機能拡張」→「WasePlus」に進んでください。</p>
+            <a class="primary-action" id="open-settings" href="campus-sso-helper://extension-settings">Safariの拡張機能設定を開く</a>
+            <p class="note">自動で開かないときは、設定アプリから「アプリ」→「Safari」→「機能拡張」を開いてください。</p>
+            <p class="action-status" id="action-status" aria-live="polite"></p>
         </div>
 
-        <section aria-labelledby="guide-title">
-            <h2 id="guide-title">はじめに</h2>
+        <section aria-labelledby="setup-title">
+            <h2 id="setup-title">設定手順</h2>
             <ol class="list steps">
                 <li>
-                    <p class="step-title">機能拡張を許可</p>
-                    <p>WasePlusの「機能拡張を許可」をオンにします。</p>
+                    <p class="step-title">「機能拡張」からWasePlusを選ぶ</p>
+                    <p>Safariの設定で「機能拡張」を開き、WasePlusを選びます。</p>
+                    <figure class="step-shot">
+                        <img src="../guide/step1-extensions.png" alt="iPhoneのSafari設定で「機能拡張」を選ぶ画面" width="786" height="500" loading="eager">
+                    </figure>
                 </li>
                 <li>
-                    <p class="step-title">3つのサイトを許可</p>
-                    <p>同じ画面で，Waseda Moodle，Microsoftのログイン，シラバス（www.wsl.waseda.jp）へのアクセスを「許可」にします。</p>
+                    <p class="step-title">拡張機能と3つのサイトを許可する</p>
+                    <p>「機能拡張を許可」をオンにして、下の3サイトをすべて「許可」にします。</p>
+                    <figure class="step-shot">
+                        <img src="../guide/step2-permissions.png" alt="WasePlusの機能拡張を許可し、3つのサイトへのアクセスを許可にした画面" width="786" height="1113" loading="lazy">
+                    </figure>
                 </li>
                 <li>
-                    <p class="step-title">メールアドレスとパスワードを保存</p>
-                    <p>Safariの機能拡張メニューからWasePlusを開いて入力します。</p>
+                    <p class="step-title">Safariでメールとパスワードを保存する</p>
+                    <p>Safariのアドレスバー横の拡張機能メニューからWasePlusを開き、大学のメールアドレスとMyWasedaのパスワードを保存します。</p>
+                    <figure class="step-shot">
+                        <img src="../guide/step3-popup.png" alt="SafariのWasePlusポップアップでメールアドレスとパスワードを入力して保存する画面" width="786" height="736" loading="lazy">
+                    </figure>
                 </li>
             </ol>
-        </section>
-
-        <section aria-labelledby="timetable-title">
-            <h2 id="timetable-title">時間割</h2>
-            <div class="list">
-                <a class="row link" href="../demo/index.html">時間割のサンプルを試す</a>
-            </div>
-            <p class="note">設定後，SafariでMoodleのダッシュボードを開くと表示されます。曜日・時限・教室はシラバスから取得します。</p>
+            <p class="note">設定が終わったら、SafariでWaseda Moodleを開くだけで自動ログインと時間割の表示が動きます。</p>
         </section>
 
         <section id="purchase-section" aria-labelledby="purchase-title">
             <h2 id="purchase-title">広告</h2>
             <div class="list">
-                <p id="purchase-owned" class="row" hidden>広告は非表示です。ご購入ありがとうございます。</p>
-                <a class="row action" id="purchase-button" href="campus-sso-helper://remove-ads">
-                    広告を非表示にする
+                <div class="row" id="purchase-owned" hidden>
+                    <span>広告は非表示です</span>
+                    <span class="value">購入済み</span>
+                </div>
+                <a class="row link" id="purchase-button" href="campus-sso-helper://remove-ads">
+                    <span>広告を非表示にする</span>
                     <span class="value" id="purchase-price"></span>
                 </a>
-                <a class="row action" id="restore-button" href="campus-sso-helper://restore-purchase">購入を復元</a>
-                <a class="row action" id="ad-privacy-button" href="campus-sso-helper://ad-privacy-options" hidden>広告のプライバシー設定</a>
+                <a class="row link" id="restore-button" href="campus-sso-helper://restore-purchase">購入を復元</a>
+                <a class="row link" id="ad-privacy-button" href="campus-sso-helper://ad-privacy-options" hidden>広告のプライバシー設定</a>
             </div>
-            <p id="purchase-status" class="action-status" role="status" aria-live="polite"></p>
-            <p class="note">買い切りです。このアプリの広告が表示されなくなります。機種変更後は「購入を復元」で戻せます。</p>
+            <p class="note">一度購入すると、このアプリ内の広告がずっと非表示になります。機種変更したときは「購入を復元」から引き継げます。</p>
+            <p class="action-status" id="purchase-status" aria-live="polite"></p>
         </section>
 
         <section aria-labelledby="privacy-title">
-            <h2 id="privacy-title">プライバシー</h2>
+            <h2 id="privacy-title">プライバシーと情報</h2>
             <div class="list">
                 <a class="row link" href="../legal/privacy.html">プライバシーポリシー</a>
                 <a class="row link" href="../legal/licenses.html">オープンソースライセンス</a>
             </div>
-            <p class="note">パスワードはこの端末のKeychainに保存し，Microsoftのログイン画面への入力だけに使います。メールアドレスと時間割も端末内に保存し，開発者には送信しません。</p>
-            <p class="note">このアプリはGoogle AdMobの広告を表示します。配信のため，Googleが端末情報や広告の表示・操作の情報を取得することがあります。</p>
+            <p class="note">パスワードはこの端末のキーチェーンに保存され、Microsoftのログイン画面への入力にだけ使います。メールアドレスや時間割も端末内にのみ保存します。</p>
+            <p class="note">このアプリではGoogle AdMobの広告を表示します。広告配信のため、Googleが端末情報や広告の表示・操作に関する情報を取得する場合があります。</p>
         </section>
 
         <footer>
-            <p class="note">時間割機能は，mkihr-ojisan氏の<a href="https://github.com/mkihr-ojisan/better-waseda-moodle">Better Waseda Moodle</a>（MIT License）を参考にしています。</p>
-            <p class="note">早稲田大学，Moodle Pty Ltd，Microsoftの公式アプリではありません。</p>
+            <p class="note">時間割機能は mkihr-ojisan 氏の <a href="https://github.com/mkihr-ojisan/better-waseda-moodle">Better Waseda Moodle</a>（MIT License）を参考に作成しています。</p>
+            <p class="note">早稲田大学・Moodle Pty Ltd・Microsoftとは関係のない非公式アプリです。</p>
         </footer>
     </main>
 </body>

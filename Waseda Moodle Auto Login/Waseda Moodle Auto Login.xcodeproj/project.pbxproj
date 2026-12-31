@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		CA2100012026102200000005 /* demo in Resources */ = {isa = PBXBuildFile; fileRef = CA2100012026102200000006 /* demo */; };
+		CA2100012026102200000005 /* guide in Resources */ = {isa = PBXBuildFile; fileRef = CA2100012026102200000006 /* guide */; };
 		CA2100012026102200000001 /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA2100012026102200000002 /* CredentialStore.swift */; };
 		CA2100012026102200000003 /* legal in Resources */ = {isa = PBXBuildFile; fileRef = CA2100012026102200000004 /* legal */; };
 		D19A40AB300A43FD0063AF71 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D19A40AA300A43FD0063AF71 /* AppDelegate.swift */; };
@@ -67,7 +67,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		CA2100012026102200000006 /* demo */ = {isa = PBXFileReference; lastKnownFileType = folder; name = demo; path = Resources/demo; sourceTree = "<group>"; };
+		CA2100012026102200000006 /* guide */ = {isa = PBXFileReference; lastKnownFileType = folder; name = guide; path = Resources/guide; sourceTree = "<group>"; };
 		CA2100012026102200000002 /* CredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialStore.swift; sourceTree = "<group>"; };
 		CA2100012026102200000004 /* legal */ = {isa = PBXFileReference; lastKnownFileType = folder; name = legal; path = Resources/legal; sourceTree = "<group>"; };
 		D19A40A7300A43FD0063AF71 /* Waseda Moodle Auto Login.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Waseda Moodle Auto Login.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -145,7 +145,7 @@
 			isa = PBXGroup;
 			children = (
 				CA2100012026102200000004 /* legal */,
-				CA2100012026102200000006 /* demo */,
+				CA2100012026102200000006 /* guide */,
 				D19A40AA300A43FD0063AF71 /* AppDelegate.swift */,
 				D19A40B4300A43FD0063AF71 /* SceneDelegate.swift */,
 				D19A40B6300A43FD0063AF71 /* ViewController.swift */,
@@ -304,7 +304,7 @@
 				D19A40BA300A43FD0063AF71 /* LaunchScreen.storyboard in Resources */,
 				D19A40AF300A43FD0063AF71 /* Main.html in Resources */,
 				CA2100012026102200000003 /* legal in Resources */,
-				CA2100012026102200000005 /* demo in Resources */,
+				CA2100012026102200000005 /* guide in Resources */,
 				D19A40CC300A43FE0063AF71 /* Assets.xcassets in Resources */,
 				D19A40B3300A43FD0063AF71 /* Style.css in Resources */,
 			);
@@ -514,7 +514,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEVELOPMENT_TEAM = BBV3F75BKG;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Waseda Moodle Auto Login Extension/Info.plist";
@@ -526,7 +526,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.2.0;
+				MARKETING_VERSION = 2.2.1;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -548,7 +548,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEVELOPMENT_TEAM = BBV3F75BKG;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Waseda Moodle Auto Login Extension/Info.plist";
@@ -560,7 +560,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.2.0;
+				MARKETING_VERSION = 2.2.1;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -584,7 +584,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEVELOPMENT_TEAM = BBV3F75BKG;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Waseda Moodle Auto Login/Info.plist";
@@ -599,7 +599,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.2.0;
+				MARKETING_VERSION = 2.2.1;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -625,7 +625,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEVELOPMENT_TEAM = BBV3F75BKG;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Waseda Moodle Auto Login/Info.plist";
@@ -640,7 +640,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.2.0;
+				MARKETING_VERSION = 2.2.1;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,

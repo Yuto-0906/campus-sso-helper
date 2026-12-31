@@ -3,52 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="WasePlusのサポートページ。設定方法，よくある質問，プライバシー情報をご案内します。">
+  <meta name="description" content="WasePlusのサポートページ。設定手順、よくある質問、プライバシー情報をまとめています。">
   <title>WasePlus サポート</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header>
     <h1>WasePlus</h1>
-    <p>Safariで，Waseda Moodleへのログインを補助し，時間割を表示するiPhone・iPad向けの機能拡張です。早稲田大学の公式アプリではありません。</p>
+    <p>Safariで開くWaseda Moodleに自動ログインし、時間割もそのまま表示できるiPhone・iPad向けの拡張機能です。早稲田大学の公式アプリではありません。</p>
   </header>
 
   <main>
     <section aria-labelledby="start">
-      <h2 id="start">使い始める</h2>
-      <ol>
-        <li>「設定」→「アプリ」→「Safari」→「機能拡張」で，WasePlusを有効にします。</li>
-        <li>同じ画面で，Waseda Moodle，Microsoftのログインサイト，早稲田大学のシラバスサイトへのアクセスを「許可」にします。</li>
-        <li>Safariの機能拡張メニューからWasePlusを開き，大学メールアドレスとパスワードを保存して，自動ログインをオンにします。</li>
+      <h2 id="start">設定手順</h2>
+      <ol class="guide-steps">
+        <li>
+          <p>「設定」→「アプリ」→「Safari」→「機能拡張」を開き、WasePlusを選びます。</p>
+          <figure class="guide-shot">
+            <img src="guide/step1-extensions.png" alt="iPhoneのSafari設定で「機能拡張」を選ぶ画面" width="786" height="500">
+          </figure>
+        </li>
+        <li>
+          <p>「機能拡張を許可」をオンにして、下の3つのサイト（<code>login.microsoftonline.com</code>、<code>wsdmoodle.waseda.jp</code>、<code>wsl.waseda.jp</code>）をすべて「許可」にします。</p>
+          <figure class="guide-shot">
+            <img src="guide/step2-permissions.png" alt="WasePlusの機能拡張を許可し、3つのサイトへのアクセスを許可にした画面" width="786" height="1113">
+          </figure>
+        </li>
+        <li>
+          <p>Safariのアドレスバー横の拡張機能メニューからWasePlusを開き、大学のメールアドレスとMyWasedaのパスワードを保存します。</p>
+          <figure class="guide-shot">
+            <img src="guide/step3-popup.png" alt="SafariのWasePlusポップアップでメールアドレスとパスワードを入力して保存する画面" width="786" height="736">
+          </figure>
+        </li>
       </ol>
-      <p>ログイン後にMoodleのダッシュボードを開くと，シラバスから曜日・時限・教室を取得して時間割を表示します。取得できない科目は手動で配置できます。</p>
+      <p>設定が終わったら、SafariでWaseda Moodleのダッシュボードを開くだけで、シラバスから曜日・時限・教室を取得して時間割を表示します。自動取得できない科目は手動で配置できます。</p>
     </section>
 
     <section aria-labelledby="faq">
       <h2 id="faq">よくある質問</h2>
       <dl>
         <dt>ログイン画面で止まります</dt>
-        <dd>Safariの機能拡張設定で，MoodleとMicrosoftのログインサイトへのアクセスが「許可」になっているか確認してください。</dd>
+        <dd>Safariの機能拡張設定で、<code>wsdmoodle.waseda.jp</code> と <code>login.microsoftonline.com</code> がどちらも「許可」になっているか確認してください。</dd>
         <dt>パスワードを変更しました</dt>
-        <dd>機能拡張メニューを開き，新しいパスワードを入力して保存してください。</dd>
-        <dt>多要素認証も自動化されますか</dt>
-        <dd>多要素認証，利用規約への同意，パスワード変更要求などは安全のため利用者が完了します。</dd>
-        <dt>保存データを消せますか</dt>
-        <dd>機能拡張メニューで「資格情報を削除」を押すと，Keychainのパスワードと時間割データを削除できます。アプリを削除する前にも，この操作を実行してください。</dd>
+        <dd>Safariの拡張機能メニューからWasePlusを開き、新しいパスワードを入力して保存し直してください。</dd>
+        <dt>多要素認証も自動で通りますか</dt>
+        <dd>いいえ。多要素認証や利用規約への同意、パスワード変更画面などは安全のため手動で進めてください。</dd>
+        <dt>保存したデータを消せますか</dt>
+        <dd>拡張機能メニューの「ログイン情報と時間割を削除」を押すと、キーチェーンのパスワードと時間割データをまとめて消せます。アプリを削除する前にも実行してください。</dd>
         <dt>広告を非表示にできますか</dt>
-        <dd>アプリ本体の画面に広告が表示されます。買い切りのアプリ内課金を購入すると広告が非表示になります。機種変更などの際は，アプリ内の「購入を復元」から復元できます。</dd>
+        <dd>アプリ本体の設定ガイド画面に広告が表示されます（Safariの画面には出ません）。アプリ内の買い切り課金を購入すると広告が非表示になります。機種変更したときは「購入を復元」から引き継げます。</dd>
       </dl>
     </section>
 
     <section aria-labelledby="contact">
       <h2 id="contact">お問い合わせ</h2>
-      <p>iOS・iPadOSのバージョン，アプリのバージョン，表示されたメッセージを添えて，<a href="mailto:gy9.apps@gmail.com">gy9.apps@gmail.com</a>へご連絡ください。</p>
+      <p>iOS・iPadOSのバージョン、アプリのバージョン、起きた状況を添えて <a href="mailto:gy9.apps@gmail.com">gy9.apps@gmail.com</a> までご連絡ください。</p>
     </section>
 
     <section aria-labelledby="about">
       <h2 id="about">このアプリについて</h2>
-      <p>WasePlusは，対象の教育機関，Moodle Pty LtdおよびMicrosoftの公式アプリではなく，これらの組織による承認・後援を示すものではありません。</p>
-      <p>時間割機能は，mkihr-ojisan氏の<a href="https://github.com/mkihr-ojisan/better-waseda-moodle">Better Waseda Moodle</a>の仕様と公開実装（MIT License）を参考に，iOS向けに実装しています。作者名とMITライセンス全文は，アプリ内の「オープンソースライセンス」に掲載しています。</p>
+      <p>WasePlusは、早稲田大学・Moodle Pty Ltd・Microsoftの公式アプリではありません。</p>
+      <p>時間割機能は、mkihr-ojisan 氏の <a href="https://github.com/mkihr-ojisan/better-waseda-moodle">Better Waseda Moodle</a>（MIT License）を参考にiOS向けに作成しています。作者名とライセンス全文は、アプリ内の「オープンソースライセンス」に掲載しています。</p>
     </section>
   </main>
 
