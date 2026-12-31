@@ -24,7 +24,7 @@ const slides = [
     copy: ["選んだ学期を記憶して，次もそのまま。", "保存済みの科目を先に表示します。"],
     image: "05-spring-term.png", bg: "#38271f", accent: "#cba77e", ink: "#fff8ed", dark: true },
   { id: "04-sign-in", label: "LESS TYPING, MORE LEARNING", headline: ["毎回のログインを，", "もっとスムーズに。"],
-    copy: ["保存したアカウントで入力を補助。", "パスワードはiOSのKeychainに保存。"],
+    copy: ["ログイン画面をスキップして，すぐMoodleへ。", "パスワードは保存せず，Face IDにお任せ。"],
     image: "01-guide.png", bg: "#f0e6d8", accent: "#9c7857", ink: "#38271f", guide: true },
   { id: "05-schedule", label: "YOUR DAY, YOUR SCHEDULE", headline: ["空きコマに，", "自分の予定も。"],
     copy: ["レポートや勉強の予定を，時間割に追加。", "授業と並べて，今日を組み立てる。"],
